@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A match-3 roguelike prototype: line up gems, earn coins, and build a run from special gems and relics.">
+<meta name="theme-color" content="#5b1024">
+<title>Gem Game</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Limelight&display=swap">
+</head>
+<body>
+<main>
+<header><h1>Gem Game</h1><div class="modes"><button id="mMoves" aria-pressed="true">20 moves</button><button id="mTime" aria-pressed="false">60 seconds</button><button id="snd" aria-pressed="true">Sound</button></div></header>
+<ol id="road"></ol>
+<div class="game">
+ <div class="case"><div class="well">
+  <div id="play"><div id="board" tabindex="0" role="application" aria-label="Gem board. Arrow keys move, Enter selects, then an arrow swaps."></div><div id="call" aria-live="polite"></div><div id="tip"></div></div>
+  <div id="panel" hidden></div>
+ </div></div>
+ <aside>
+  <div id="s1"><div class="till"><div class="left"><b id="left">20</b><span id="leftl">moves left</span></div><b class="cost big" id="purse"></b></div>
+   <div class="score" style="margin-top:8px"><b id="score">0</b> <span>of <span id="target"></span></span><div class="bar"><i id="sbar"></i></div></div>
+   <div id="calc"></div></div>
+  <div id="s2" style="display:grid;gap:14px">
+   <div id="fz" hidden><button id="frenzy" class="go" style="width:100%" disabled>Frenzy</button><div class="bar"><i id="fbar"></i></div></div>
+   <button id="giveup" hidden>End round</button><div id="items"></div><div id="relics"></div>
+   <div class="row"><button id="hint">Show a move</button><button id="restart">New run</button></div>
+  </div>
+ </aside>
+</div>
+<section id="tune"><h2>Your special gems</h2><div id="bag"></div>
+<details><summary>Tuning</summary><label class="rate" for="rate">Special gems <input id="rate" type="range" min="0" max="8" step="0.5" value="2"><output id="rateOut" for="rate"></output></label>
+<label class="rate" for="coinr">Coins <input id="coinr" type="range" min="0" max="30" step="1" value="12"><output id="coinrOut" for="coinr"></output></label>
+<p id="share"></p><button id="gift">Add 20 test coins</button></details></section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
