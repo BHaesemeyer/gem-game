@@ -5,5 +5,7 @@
   "compatibility_date": "2026-12-01",
   // Runs before every deploy. A failing test stops the deploy, so the live game stays as it was.
   "build": { "command": "npm test && npm run build" },
+  // The address players use. Cloudflare creates its DNS record and certificate on deploy.
+  "routes": [{ "pattern": "gems.dungeonsanddegenerates.com", "custom_domain": true }],
   "assets": { "directory": "./dist" }
 }

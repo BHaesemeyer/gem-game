@@ -47,7 +47,7 @@ async function swap(i,j){if(busy||!S.on||spent())return;const run=dead;busy=true
  await playOut([i,j],null,S.mode==='time'||S.frenzy>0)}
 async function playOut(sw,pre,free){busy=true;const run=dead,b=S.b,it=resolve(b,S,sw,pre);let r,last=1,n=0,paid=0;
  while(!(r=it.next()).done){const s=r.value,ms=Math.max(90,220-10*n++);
-  if(s.t==='pop'){s.cells.forEach(k=>els.get(b[k].id)?.classList.add('pop'));effects(s);tone(260*2**(Math.min(n+s.mult,28)/12));if(s.pay>paid){paid=s.pay;tone(1320,.2,'sine',.08)}$('calc').innerHTML=`<b class="value">${fmt(s.val)} value</b> × 10 × <b class="mult">${s.mult} multiplier</b>`;if(s.casc>=3&&s.casc>last){call('Chain '+s.casc);last=s.casc}await wait(ms)}
+  if(s.t==='pop'){s.cells.forEach(k=>els.get(b[k].id)?.classList.add('pop'));effects(s);tone(260*2**(Math.min(n+s.mult,28)/12));if(s.pay>paid){paid=s.pay;navigator.vibrate?.(25);tone(1320,.2,'sine',.08)}$('calc').innerHTML=`<b class="value">${fmt(s.val)} value</b> × 10 × <b class="mult">${s.mult} multiplier</b>`;if(s.casc>=3&&s.casc>last){call('Chain '+s.casc);last=s.casc}await wait(ms)}
   else{if(s.t==='reset')call(s.hot?'Overheated!':'New board');draw();await wait(s.t==='reset'?500:ms+50)}
   if(run!==dead)return}
  const v=r.value;$('calc').innerHTML=`<b class="value">${fmt(v.val)} value</b> × 10 × <b class="mult">${v.mult} multiplier</b>${v.x!==1?` × <b class="score2">${+v.x.toFixed(2)} final</b>`:''} = ${fmt(v.score)}${v.pay?`, and +${v.pay} coins`:''}`;
@@ -69,7 +69,7 @@ setInterval(tick,100);
 function show(html){$('play').hidden=!!html;$('panel').hidden=!html;$('panel').innerHTML=html||''}
 function endRound(win){S.on=false;hud();if(win){[523,659,784].forEach((f,k)=>setTimeout(()=>tone(f,.25),k*110));const run=dead;setTimeout(()=>run===dead&&shop(),650)}
  else{show(`<h2>So close</h2><p>${fmt(S.score)} of ${fmt(targetFor(S))}. You keep everything you bought if you retry.</p><div class="row"><button class="go" id="retry">Retry round</button><button id="fresh">New run</button></div>`);$('retry').onclick=()=>round();$('fresh').onclick=()=>start(S.mode)}}
-function shop(){S.paid=payday(S);S.shop={...stock(S),reroll:2};shopDraw();hud();relics()}
+function shop(){S.paid=payday(S);S.shop={...stock(S),reroll:2};shopDraw();scrollTo(0,0);hud();relics()}
 function shopDraw(note=''){save();const k=S.shop,{spare,piggy}=S.paid,can=n=>S.coins>=n;
  const row=(t,id,n,pic,name,d,dn,off)=>`<button class="buy" id="${t}-${id}" ${off||!can(n)?'disabled':''}>${pic}<span><b>${name}</b>${d}${dn?`<i>${dn}</i>`:''}</span>${cost(n)}</button>`;
  show(`<div class="till"><h2>${S.lvl===4?'Run complete!':'Shop'}</h2><b class="cost big">${coinIcon}${S.coins}</b></div><p aria-live="polite">${note||[S.lvl===4?'You beat all five rounds. Keep going for harder targets.':'',spare?`+${spare} for unused moves.`:'',piggy?`+${piggy} from your Piggy Bank.`:'','Spend it or save it.'].filter(Boolean).join(' ')}</p>
@@ -77,14 +77,14 @@ function shopDraw(note=''){save();const k=S.shop,{spare,piggy}=S.paid,can=n=>S.c
  <h3>Relics, ${S.relics.length} of ${SLOTS}</h3><div class="pick">${k.relics.map(q=>row('b',q,RELICS[q],'',`${RL[q].n} <u class="k ${KIND[q]}">${KN[KIND[q]]}</u>`,RL[q].up,RL[q].dn,S.relics.length>=SLOTS)).join('')||'<p>Sold out.</p>'}</div>
  <h3>Items, ${S.items.length} of 3</h3><div class="pick">${k.items.map(q=>row('n',q,ITEMS[q],'',IT[q].n,IT[q].d,'',S.items.length>=3)).join('')||'<p>Sold out.</p>'}</div>
  ${S.relics.some(q=>q!=='iou')?`<h3>Sell a relic</h3><div class="row drop">${S.relics.filter(q=>q!=='iou').map(q=>`<button id="d-${q}">${RL[q].n} ${cost('+'+(RELICS[q]>>1))}</button>`).join('')}</div>`:''}
- <div class="row"><button class="go" id="ok">Start round ${S.lvl+2}</button><button id="reroll" ${can(k.reroll)?'':'disabled'}>New stock ${cost(k.reroll)}</button></div>`);
+ <div class="row foot"><button class="go" id="ok">Start round ${S.lvl+2}</button><button id="reroll" ${can(k.reroll)?'':'disabled'}>New stock ${cost(k.reroll)}</button></div>`);
  const buy=(list,id,n,f,msg)=>{S.coins-=n;S.shop[list]=S.shop[list].filter(q=>q!==id);f();tone(1320,.2,'sine',.08);hud();relics();bag();shopDraw(msg);$('ok').focus({preventScroll:true})};
  k.gems.forEach(g=>$('g-'+g).onclick=()=>buy('gems',g,GEMS[g],()=>{S.gems[g]=(S.gems[g]||0)+1;S.newGem=g},`${P[g].n} gems will drop from now on.`));
  k.relics.forEach(q=>$('b-'+q).onclick=()=>buy('relics',q,RELICS[q],()=>{S.relics.push(q);if(q==='iou')S.coins+=15},`${RL[q].n} is yours.`));
  k.items.forEach(q=>$('n-'+q).onclick=()=>buy('items',q,ITEMS[q],()=>S.items.push(q),`${IT[q].n} is in your bag.`));
  S.relics.forEach(q=>{const e=$('d-'+q);if(e)e.onclick=()=>{S.coins+=RELICS[q]>>1;S.relics=S.relics.filter(z=>z!==q);hud();relics();shopDraw(`Sold ${RL[q].n}.`)}});
  $('reroll').onclick=()=>{S.coins-=k.reroll;S.shop={...stock(S),reroll:k.reroll+1};hud();shopDraw('Fresh stock.')};
- $('ok').onclick=()=>{S.lvl++;S.shop=null;round()}}
+ $('ok').onclick=()=>{S.lvl++;S.shop=null;round();scrollTo(0,0)}}
 // Each round opens on a board where something new is one highlighted swap away.
 function round(){dead++;busy=false;armed=null;sel=-1;setLevel(S);S.shop=null;save();S.score=0;S.meter=0;S.used=false;S.frenzy=0;S.on=true;
  const nw=S.newGem,seen={...S.seen};S.newGem=null;

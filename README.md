@@ -14,7 +14,7 @@ npm run build    # production build in dist/
 
 ## Hosting
 
-The game runs on Cloudflare Workers as static files, set up in `wrangler.jsonc`. With the repo connected in the Cloudflare dashboard, every push to `main` runs the tests, builds, and goes live. To deploy by hand, run `npx wrangler login` once, then `npm run deploy`.
+The game runs at https://gems.dungeonsanddegenerates.com on Cloudflare Workers as static files, set up in `wrangler.jsonc`. With the repo connected in the Cloudflare dashboard, every push to `main` runs the tests, builds, and goes live. To deploy by hand, run `npx wrangler login` once, then `npm run deploy`.
 
 ## Where things are
 

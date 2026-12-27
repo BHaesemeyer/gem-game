@@ -2,16 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="A match-3 roguelike prototype: line up gems, earn coins, and build a run from special gems and relics.">
 <meta name="theme-color" content="#5b1024">
 <title>Gem Game</title>
 <link rel="icon" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gem Game">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Limelight&display=swap">
 </head>
 <body>
 <main>
-<header><h1>Gem Game</h1><div class="modes"><button id="mMoves" aria-pressed="true">20 moves</button><button id="mTime" aria-pressed="false">60 seconds</button><button id="snd" aria-pressed="true">Sound</button></div></header>
+<header><h1>Gem Game</h1></header>
 <ol id="road"></ol>
 <div class="game">
  <div class="case"><div class="well">
@@ -30,7 +35,7 @@
  </aside>
 </div>
 <section id="tune"><h2>Your special gems</h2><div id="bag"></div>
-<details><summary>Tuning</summary><label class="rate" for="rate">Special gems <input id="rate" type="range" min="0" max="8" step="0.5" value="2"><output id="rateOut" for="rate"></output></label>
+<details><summary>Settings and tuning</summary><div class="modes"><button id="mMoves" aria-pressed="true">20 moves</button><button id="mTime" aria-pressed="false">60 seconds</button><button id="snd" aria-pressed="true">Sound</button></div><label class="rate" for="rate">Special gems <input id="rate" type="range" min="0" max="8" step="0.5" value="2"><output id="rateOut" for="rate"></output></label>
 <label class="rate" for="coinr">Coins <input id="coinr" type="range" min="0" max="30" step="1" value="12"><output id="coinrOut" for="coinr"></output></label>
 <p id="share"></p><button id="gift">Add 20 test coins</button></details></section>
 </main>
