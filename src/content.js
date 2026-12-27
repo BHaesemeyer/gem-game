@@ -1,12 +1,12 @@
 // Names, descriptions and artwork. Prices and rules live in engine.js.
 export const G=[
- {n:'Ruby',a:'#ff5b62',b:'#c5102b',h:'#ffc0bd',s:'M30 8H70L92 30V70L70 92H30L8 70V30Z',f:'M36 24H64L76 36V64L64 76H36L24 64V36Z'},
- {n:'Sapphire',a:'#4fa4ff',b:'#1552c4',h:'#c3e2ff',s:'M50 4L94 50L50 96L6 50Z',f:'M50 24L75 50L50 76L25 50Z'},
- {n:'Emerald',a:'#3fd98a',b:'#0b8a4d',h:'#c4ffdf',s:'M14 10H86Q90 10 90 14V86Q90 90 86 90H14Q10 90 10 86V14Q10 10 14 10Z',f:'M28 28H72V72H28Z'},
- {n:'Topaz',a:'#ffc93d',b:'#d98200',h:'#fff1b5',s:'M50 6L96 88Q97 92 92 92H8Q3 92 4 88Z',f:'M50 38L74 78H26Z'},
- {n:'Pearl',a:'#fffaf0',b:'#bfb2a8',h:'#ffffff',s:'M50 6A44 44 0 1 1 49.9 6Z',f:'M50 24A26 26 0 1 1 49.9 24Z'},
- {n:'Amethyst',a:'#c98bff',b:'#7a2fc4',h:'#efdcff',s:'M50 4L90 27V73L50 96L10 73V27Z',f:'M50 24L73 37V63L50 76L27 63V37Z'},
- {n:'Coin',a:'#f2b632',b:'#7d4d06',h:'#ffe9a8',s:'M50 4A46 46 0 1 1 49.9 4Z',f:'M35 35H65V65H35Z'}];
+ {n:'Ruby',a:'#e2808b',b:'#c25f6d',h:'#f8cdd1',s:'M30 8H70L92 30V70L70 92H30L8 70V30Z',f:'M36 24H64L76 36V64L64 76H36L24 64V36Z'},
+ {n:'Sapphire',a:'#7eacdb',b:'#5583b5',h:'#d3e5f7',s:'M50 4L94 50L50 96L6 50Z',f:'M50 24L75 50L50 76L25 50Z'},
+ {n:'Emerald',a:'#7dbf9b',b:'#529873',h:'#d2eede',s:'M14 10H86Q90 10 90 14V86Q90 90 86 90H14Q10 90 10 86V14Q10 10 14 10Z',f:'M28 28H72V72H28Z'},
+ {n:'Topaz',a:'#f0ad7d',b:'#cf8450',h:'#fde0c9',s:'M50 6L96 88Q97 92 92 92H8Q3 92 4 88Z',f:'M50 38L74 78H26Z'},
+ {n:'Pearl',a:'#fbf8f4',b:'#b3aebc',h:'#e3dfe8',s:'M50 6A44 44 0 1 1 49.9 6Z',f:'M50 24A26 26 0 1 1 49.9 24Z'},
+ {n:'Amethyst',a:'#b096da',b:'#8468b3',h:'#e4d9f5',s:'M50 4L90 27V73L50 96L10 73V27Z',f:'M50 24L73 37V63L50 76L27 63V37Z'},
+ {n:'Coin',a:'#ecc873',b:'#a67c2d',h:'#fbeabf',s:'M50 4A46 46 0 1 1 49.9 4Z',f:'M35 35H65V65H35Z'}];
 export const L=(d,w=10)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const P={
  bomb:{n:'Bomb',d:'Pops the 8 gems around it.',i:'<circle cx="45" cy="60" r="32"/>'+L('M62 34L76 18L88 24',9)},
@@ -42,7 +42,7 @@ export const RL={
  magnet:{n:'Coin Magnet',up:'Coins blown up by special gems or items pay too.'},
  piggy:{n:'Piggy Bank',up:'After each round, earn 1 coin for every 4 you hold, up to 6.'},
  pockets:{n:'Deep Pockets',up:'Adds 1 to the multiplier for every 8 coins you hold.'},
- toll:{n:'Toll Booth',up:'Every move scores 50% more.',dn:'Every move costs 1 coin. Does nothing when you’re broke.'},
+ toll:{n:'Toll Booth',up:'Every move scores 50% more.',dn:'Every move costs 1 coin. Rests when you have none.'},
  mint:{n:'Royal Mint',up:'Coins pay double.',dn:'Coins add nothing to your score.'},
  well:{n:'Wishing Well',up:'The move after you earn coins scores triple.'},
  midas:{n:'Midas Glove',up:'Every special gem you pop pays 1 coin.'},
