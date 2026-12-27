@@ -5,6 +5,7 @@ import {G, COINART, P, RL, IT, KIND, KN} from './content.js';
 import {newDaily, isOver, today, dateLabel, untilMidnight, readChallenge} from './daily.js';
 import {recordRun} from './stats.js';
 import {track} from './track.js';
+import {glide, drop, leave, wobble, spot, pop, power, earned, cheer, glint, count, clear} from './juice.js';
 import {resultHtml, statsHtml, challengeNote, share} from './panels.js';
 
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),fmt=n=>Math.round(n).toLocaleString('en-US');
@@ -16,7 +17,7 @@ const icon=p=>`<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"
 // A special gem is its plain gem with the icon set straight into the face.
 const gem=(c,p,age)=>{if(c===COIN)return `<svg viewBox="0 0 100 100" aria-hidden="true">${COINART}</svg>`;
  const g=G[c],cy=c===3?64:50,h=c===3?20:28;
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(5 5) scale(.9)" stroke-linejoin="round"><path d="${g.s}" fill="${g.b}" stroke="${g.b}" stroke-width="12"/><path d="${g.s}" fill="${g.a}" stroke="${g.a}" stroke-width="12" transform="translate(6 4) scale(.88)"/></g>${p?`<svg x="${50-h}" y="${cy-h}" width="${2*h}" height="${2*h}" viewBox="0 0 100 100" fill="#2b3c43" color="#2b3c43">${P[p].i}</svg>${p==='vault'&&age?`<text x="50" y="${cy+20}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${2+2*age}</text>`:''}`:`<path d="${g.f}" fill="${g.h}" fill-opacity=".45" stroke="${g.h}" stroke-opacity=".5" stroke-width="6" stroke-linejoin="round"/>`}</svg>`};
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="32" ry="5" fill="#22343a" fill-opacity=".13"/><g transform="translate(5 5) scale(.9)" stroke-linejoin="round"><path d="${g.s}" fill="${g.b}" stroke="${g.b}" stroke-width="12"/><path d="${g.s}" fill="${g.a}" stroke="${g.a}" stroke-width="12" transform="translate(6 4) scale(.88)"/><path d="${g.s}" fill="url(#lit)" transform="translate(6 4) scale(.88)"/></g>${p?`<svg x="${50-h}" y="${cy-h}" width="${2*h}" height="${2*h}" viewBox="0 0 100 100" fill="#2b3c43" color="#2b3c43">${P[p].i}</svg>${p==='vault'&&age?`<text x="50" y="${cy+20}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${2+2*age}</text>`:''}`:`<path d="${g.f}" fill="${g.h}" fill-opacity=".45" stroke="${g.h}" stroke-opacity=".5" stroke-width="6" stroke-linejoin="round"/>`}</svg>`};
 let S,busy=false,sel=-1,cur=27,hinted=[],els=new Map(),sound=true,ac,dead=0,pick=null;
 let armed=null;const coinIcon=`<svg class="ci" viewBox="0 0 100 100" aria-hidden="true">${COINART}</svg>`;
 const cost=n=>`<span class="cost">${coinIcon}${n}</span>`;
@@ -24,18 +25,23 @@ const board=$('board'),isDaily=()=>S.day!=null;
 // Soft notes that ease in. Chains climb a five-note scale, so any run of them sounds pleasant.
 const note=n=>262*2**((12*Math.floor(n/5)+[0,2,4,7,9][n%5])/12);
 function tone(f,d=.35,v=.05){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch{}}
-const pos=(e,i)=>e.style.transform=`translate(${i%N*100}%,${((i/N)|0)*100}%)`;
-function draw(){const live=new Set();let add=0;
- S.b.forEach((g,i)=>{live.add(g.id);let e=els.get(g.id);const key=[g.c,g.p,g.p==='vault'?g.age:0].join();
-  if(!e){e=document.createElement('div');e.className='gem';e.style.transform=`translate(${i%N*100}%,${(g.from??-1)*100}%)`;els.set(g.id,e);board.append(e);add++}
+// Moves every gem to where the board says it is, and returns how long that takes to play.
+// how: 'swap' trades two gems; anything else lets them fall.
+function draw(how,speed=1){const live=new Set(),pour=S.b.every(g=>!els.has(g.id));let ends=0;
+ S.b.forEach((g,i)=>{live.add(g.id);let e=els.get(g.id);const x=i%N,y=(i/N)|0,key=[g.c,g.p,g.p==='vault'?g.age:0].join(),made=!e;
+  if(made){e=document.createElement('div');els.set(g.id,e);board.append(e)}
   if(e.dataset.k!==key){e.innerHTML=gem(g.c,g.p,g.age);e.dataset.k=key}
-  e.classList.toggle('sel',i===sel);e.classList.toggle('hint',hinted.includes(i));e.classList.toggle('cur',i===cur)});
- if(add)board.offsetWidth;
- S.b.forEach((g,i)=>{pos(els.get(g.id),i);delete g.from});
- for(const [id,e] of els)if(!live.has(id)){e.remove();els.delete(id)}
- let f=$('fx');if(!f){f=document.createElementNS('http://www.w3.org/2000/svg','svg');f.id='fx';f.setAttribute('viewBox','0 0 8 8')}board.append(f)}
-function hud(){$('s2').hidden=!!S.over;$('restart').hidden=isDaily();$('purse').innerHTML=coinIcon+S.coins;$('giveup').hidden=!(S.on&&S.left<=0&&S.frenzy<=0&&!busy);items();const T=targetFor(S);$('left').textContent=S.frenzy>0?Math.ceil(S.frenzy):Math.ceil(S.left);$('leftl').textContent=S.frenzy>0?'seconds of free moves':S.mode==='time'?'seconds left':S.left===1?'move left':'moves left';
- $('score').textContent=fmt(S.score);$('target').textContent=fmt(T);$('sbar').style.width=Math.min(100,S.score/T*100)+'%';
+  e.className='gem'+(i===sel?' sel':'')+(hinted.includes(i)?' hint':'')+(i===cur?' cur':'')+(g.p?' power':'');
+  if(hinted.includes(i)){const j=hinted[hinted[0]===i?1:0];e.style.setProperty('--nx',(j%N-x)*7+'%');e.style.setProperty('--ny',(((j/N)|0)-y)*7+'%')}
+  const was=made?null:e._i;e._i=i;e.style.transform=spot(i);
+  if(made&&g.from!=null&&g.from===y)return void delete g.from;
+  if(made)ends=Math.max(ends,pour?drop(e,y-8,i,(7-y)*38+x*16,.8):drop(e,g.from??-1,i,x*9,speed));
+  else if(was!==i){if(how==='swap'||was%N!==x||was>i){glide(e,was,i,i===cur);ends=230}else ends=Math.max(ends,drop(e,(was/N)|0,i,x*9,speed))}
+  delete g.from});
+ for(const [id,e] of els)if(!live.has(id)){els.delete(id);leave(e)}
+ return ends}
+function hud(){$('s2').hidden=!!S.over;$('restart').hidden=isDaily();if(!$('coins'))$('purse').innerHTML=coinIcon+'<span id="coins"></span>';count($('coins'),S.coins,fmt);document.querySelector('.case').classList.toggle('glowing',S.frenzy>0);$('giveup').hidden=!(S.on&&S.left<=0&&S.frenzy<=0&&!busy);items();const T=targetFor(S);$('left').textContent=S.frenzy>0?Math.ceil(S.frenzy):Math.ceil(S.left);$('leftl').textContent=S.frenzy>0?'seconds of free moves':S.mode==='time'?'seconds left':S.left===1?'move left':'moves left';
+ count($('score'),S.score,fmt);$('target').textContent=fmt(T);$('sbar').style.width=Math.min(100,S.score/T*100)+'%';$('sbar').classList.toggle('full',S.score>=T);
  $('fz').hidden=S.lvl<3;$('fbar').style.width=Math.min(100,S.meter/20*100)+'%';$('frenzy').disabled=!(S.meter>=20&&!S.used&&S.frenzy<=0&&S.on);
  $('frenzy').textContent=S.used?'Frenzy used this round':S.meter>=20?'Start Frenzy: 10 free seconds':'Chains fill Frenzy';
  $('road').innerHTML=`<span>Round ${S.lvl+1}${S.lvl<ROUNDS?` of ${ROUNDS}`:''}</span>${S.lvl<ROUNDS?`<span aria-hidden="true">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<S.lvl?'done':i===S.lvl?'now':''}"></i>`).join('')}</span>`:''}`}
@@ -44,22 +50,17 @@ function relics(){$('relics').innerHTML=`<h2>Relics ${S.relics.length} of ${SLOT
 function items(){$('items').innerHTML=`<h2>Items ${S.items.length} of 3</h2>`+(S.items.length?`<div class="row">${S.items.map((k,i)=>`<button id="i-${i}" aria-pressed="${armed===i}" title="${IT[k].d}">${IT[k].n}</button>`).join('')}</div>`:'<p>One-use helpers from the shop.</p>');S.items.forEach((k,i)=>$('i-'+i).onclick=()=>use(i))}
 function bag(){const k=Object.keys(S.gems);$('bag').innerHTML=k.length?k.map(p=>`<div>${icon(p)}<span><b>${P[p].n}${S.gems[p]>1?' ×'+S.gems[p]:''}</b>${P[p].d}</span></div>`).join(''):'<p>None yet. Buy them in the shop and they start dropping onto the board.</p>'}
 let ct;function call(t){$('call').innerHTML=`<span>${t}</span>`;$('call').classList.add('on');clearTimeout(ct);ct=setTimeout(()=>$('call').classList.remove('on'),1200)}
-function effects(st){const at=i=>[i%N+.5,((i/N)|0)+.5];$('fx').innerHTML=st.fx.map(e=>{const [x,y]=at(e.i),a=G[e.c].a;
- if(e.p==='bomb'){const r=S.relics.includes('keg')?2.5:1.5;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${a}" fill-opacity=".3" stroke="currentColor" stroke-width=".05"/>`}
- if(e.p==='beam'||e.p==='drill'){const c=S.relics.includes('cross');return (e.p==='beam'||c?`<path d="M0 ${y}H8" stroke="currentColor" stroke-width=".3" stroke-opacity=".6" stroke-linecap="round"/>`:'')+(e.p==='drill'||c?`<path d="M${x} 0V8" stroke="currentColor" stroke-width=".3" stroke-opacity=".6" stroke-linecap="round"/>`:'')}
- if(e.p==='zap'){const [X,Y]=at(e.j);return `<path d="M${x} ${y}L${(x+X)/2+.25} ${(y+Y)/2-.25}L${(x+X)/2-.2} ${(y+Y)/2+.2}L${X} ${Y}" fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width=".08" stroke-linejoin="round"/>`}
- const w={coin:S.relics.includes('mint')?'+2':'+1',star:'+8',bell:'+2 mult',hourglass:S.mode==='time'?'+3 s':'+1 move',vault:'Open!'}[e.p];
- return w?`<text x="${Math.min(7,Math.max(1,x))}" y="${y+.15}" text-anchor="middle" font-size=".46" font-weight="700" fill="#fff" stroke="#34474d" stroke-width=".12" stroke-linejoin="round" paint-order="stroke">${w}</text>`:`<circle cx="${x}" cy="${y}" r=".8" fill="none" stroke="${a}" stroke-width=".14"/>`}).join('')}
+const effects=st=>{pop(st.cells,S.b,els);power(st.fx,S.b,{els,keg:S.relics.includes('keg'),cross:S.relics.includes('cross'),timed:S.mode==='time'})};
 const spent=()=>S.left<=0&&S.frenzy<=0;
-async function swap(i,j){if(busy||!S.on||spent())return;const run=dead;busy=true;sel=-1;hinted=[];cur=j;const b=S.b;[b[i],b[j]]=[b[j],b[i]];draw();await wait(240);if(run!==dead)return;
- if(!runs(b).length){[b[i],b[j]]=[b[j],b[i]];tone(196,.2,.03);draw();await wait(240);if(run===dead){busy=false;clockEnd()}return}
+async function swap(i,j){if(busy||!S.on||spent())return;const run=dead;busy=true;sel=-1;hinted=[];cur=j;const b=S.b;[b[i],b[j]]=[b[j],b[i]];draw('swap');await wait(240);if(run!==dead)return;
+ if(!runs(b).length){[b[i],b[j]]=[b[j],b[i]];tone(196,.2,.03);cur=i;draw('swap');await wait(240);[i,j].forEach(k=>wobble(els.get(b[k].id)));if(run===dead){busy=false;clockEnd()}return}
  await playOut([i,j],null,S.mode==='time'||S.frenzy>0)}
-async function playOut(sw,pre,free){busy=true;if(!S.moved){S.moved=true;track(S,{day:today(),first:true})}const run=dead,b=S.b,it=resolve(b,S,sw,pre);let r,last=1,n=0,paid=0;
- while(!(r=it.next()).done){const s=r.value,ms=Math.max(170,280-8*n++);
-  if(s.t==='pop'){s.cells.forEach(k=>els.get(b[k].id)?.classList.add('pop'));effects(s);tone(note(Math.min(n+s.mult-1,11)));if(s.pay>paid){paid=s.pay;navigator.vibrate?.(25);tone(784,.4,.04)}$('calc').innerHTML=`<b class="value">${fmt(s.val)} value</b> × 10 × <b class="mult">${s.mult} multiplier</b>`;if(s.casc>=3&&s.casc>last){call('Chain '+s.casc);last=s.casc}await wait(ms)}
-  else{if(s.t==='reset')call('A fresh board');draw();await wait(s.t==='reset'?500:ms+50)}
+async function playOut(sw,pre,free){busy=true;if(!S.moved){S.moved=true;track(S,{day:today(),first:true})}const run=dead,b=S.b,it=resolve(b,S,sw,pre);let r,last=1,n=0,paid=0;const hits=new Set();
+ while(!(r=it.next()).done){const s=r.value,ms=Math.max(230,330-10*n++);
+  if(s.t==='pop'){s.cells.forEach(k=>hits.add(k));effects(s);tone(note(Math.min(n+s.mult-1,11)));if(s.pay>paid){paid=s.pay;navigator.vibrate?.(25);tone(784,.4,.04)}$('calc').innerHTML=`<b class="value">${fmt(s.val)} value</b> × 10 × <b class="mult">${s.mult} multiplier</b>`;if(s.casc>=3&&s.casc>last){call('Chain '+s.casc);last=s.casc}await wait(ms)}
+  else{if(s.t==='reset')call('A fresh board');await wait(draw('fall',Math.max(.72,1-.03*n))+(s.t==='reset'?200:70))}
   if(run!==dead)return}
- const v=r.value;$('calc').innerHTML=`<b class="value">${fmt(v.val)} value</b> × 10 × <b class="mult">${v.mult} multiplier</b>${v.x!==1?` × <b class="score2">${+v.x.toFixed(2)} final</b>`:''} = ${fmt(v.score)}${v.pay?`, and +${v.pay} coins`:''}`;
+ const v=r.value;if(v.score)earned([...hits],'+'+fmt(v.score));$('calc').innerHTML=`<b class="value">${fmt(v.val)} value</b> × 10 × <b class="mult">${v.mult} multiplier</b>${v.x!==1?` × <b class="score2">${+v.x.toFixed(2)} final</b>`:''} = ${fmt(v.score)}${v.pay?`, and +${v.pay} coins`:''}`;
  S.relics.forEach(q=>{const e=$('r-'+q)?.querySelector('em');if(!e)return;const n=v.by[q],k=KIND[q];e.textContent=n==null?'':k==='score'||q==='four'?`Last move: × ${n} score`:`Last move: ${n<0?'−':'+'}${fmt(Math.abs(n))} ${k==='mult'?'multiplier':k==='coins'?'coins':'gem value'}`});
  v.hit.forEach(q=>{const e=$('r-'+q);if(e){e.classList.add('fire');setTimeout(()=>e.classList.remove('fire'),450)}});
  if(!free)S.left--;S.left+=v.gain*(S.mode==='time'?3:1);S.coins+=v.pay;
@@ -75,10 +76,10 @@ function use(i){if(busy||!S.on)return;const k=S.items[i];if(IT[k].aim){armed=arm
 function clockEnd(){if(!S.on||busy||!spent())return;if((S.mode==='moves'&&S.meter>=20&&!S.used)||S.items.length){$('tip').textContent='No moves left. '+(S.items.length?'An item':'Frenzy')+' can still help, or you can finish here.';return hud()}endRound()}
 function tick(){if(!S?.on||busy||$('help').open||$('stats').open)return;if(S.frenzy>0){S.frenzy-=.1;if(S.frenzy<=0){S.frenzy=0;clockEnd()}hud()}else if(S.mode==='time'&&S.left>0){const w=Math.ceil(S.left);S.left=Math.max(0,S.left-.1);if(Math.ceil(S.left)!==w)hud();clockEnd()}}
 setInterval(tick,100);
-function show(html){$('play').hidden=!!html;$('panel').hidden=!html;$('panel').innerHTML=html||''}
+function show(html){$('panel').classList.toggle('enter',!!html&&$('panel').hidden);$('play').hidden=!!html;$('panel').hidden=!html;$('panel').innerHTML=html||''}
 // Free play moves on as soon as the goal is reached. A Daily round plays every move, for the high score.
-function endRound(){const win=S.score>=targetFor(S);S.on=false;S.rounds.push([win?'won':'lost',S.score]);hud();if(win)[523,659,784].forEach((f,k)=>setTimeout(()=>tone(f,.6),k*160));
- if(!win)return endRun();const run=dead;setTimeout(()=>{if(run===dead)isOver(S)?endRun():shop()},650)}
+function endRound(){const win=S.score>=targetFor(S);S.on=false;S.rounds.push([win?'won':'lost',S.score]);hud();if(win)[523,659,784].forEach((f,k)=>setTimeout(()=>tone(f,.6),k*160));if(win)cheer(els,S.b);
+ if(!win)return endRun();const run=dead;setTimeout(()=>{if(run===dead)isOver(S)?endRun():shop()},1250)}
 // A missed goal ends the run for good. A Daily also ends after its last round, and stays on its result until the next day.
 function endRun(){S.over=true;save();recordRun(S);track(S,{day:today()});result()}
 function result(){show(resultHtml(S,challenge));hud();relics();scrollTo(0,0);clock();const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -107,7 +108,8 @@ function round(){dead++;reseed(S,'round');if(S.rounds.length)track(S,{day:today(
  for(let t=0;t<900&&!m;t++){S.seen={...seen};S.b=fresh(S);if(nw&&S.lvl!==2){const g=S.b[rnd(64)];if(g.c!==COIN)g.p=nw}m=moves(S.b).find(want)}
  m=m||moves(S.b)[0];hinted=[m.i,m.j];lay();
  $('tip').textContent=['Line up gems to score. Line up coins to earn money for the shop. Start with the highlighted pair.',nw?`${P[nw].n} gems are in play. Match the highlighted one to set it off.`:'Line up more coins to afford more next time.','New: four gems in a line leave a special gem behind. Five leave a Prism. Longer coin lines pay a bonus.','New: chains fill Frenzy, 10 seconds of free moves.',S.colors===6?'New: amethysts are mixed in, so matches are rarer.':'Your missing color keeps the sixth one away.'][S.lvl]||'Nothing new this round. Just a bigger goal.';save()}
-function lay(){els.forEach(e=>e.remove());els.clear();show('');relics();bag();draw();hud();$('calc').textContent=''}
+setInterval(()=>{if(S?.on&&!busy)glint()},2600);
+function lay(){clear();els.forEach(e=>e.remove());els.clear();show('');relics();bag();draw();hud();$('calc').textContent=''}
 // Pick up a saved round exactly where it was left.
 function resume(){S.b.forEach((g,i)=>g.id='s'+i);lay();$('tip').textContent='Welcome back. Your round is just as you left it.';if(!isDaily()&&S.score>=targetFor(S))endRound();else clockEnd()}
 function start(mode,began=true){S={...newRun(mode,RATE,COINS),rounds:[],session:Date.now(),began};useRandom(S);round()}

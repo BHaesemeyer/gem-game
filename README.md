@@ -24,6 +24,7 @@ The game runs at https://gems.dungeonsanddegenerates.com on Cloudflare Workers, 
 | `src/content.js` | Names, descriptions and artwork for gems, relics and items. |
 | `src/main.js` | The board, animation, input, shop and help screens. |
 | `src/style.css` | The look. All colors, light and dark, are variables at the top. |
+| `src/juice.js` | Animation: falling, pops, a look for each special gem, flying coins. Off when the device asks for reduced motion. |
 | `sim/balance.js` | A bot that plays whole runs, for tuning. |
 | `test/engine.test.js` | Tests for the rules. |
 
