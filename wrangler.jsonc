@@ -1,11 +1,15 @@
 {
-  // Cloudflare Workers, static files only: serves the built game from dist/.
+  // Cloudflare Worker: serves the built game from dist/ and runs worker/index.js for everything else.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gem-game",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   // Runs before every deploy. A failing test stops the deploy, so the live game stays as it was.
   "build": { "command": "npm test && npm run build" },
   // The address players use. Cloudflare creates its DNS record and certificate on deploy.
   "routes": [{ "pattern": "gems.dungeonsanddegenerates.com", "custom_domain": true }],
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // The counts behind /stats (worker/stats.js). There is no database_id on purpose: the first deploy
+  // creates the database and links it, and later deploys use it again.
+  "d1_databases": [{ "binding": "DB", "database_name": "gem-game-stats" }]
 }

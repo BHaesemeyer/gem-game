@@ -3,7 +3,13 @@ export const N=8,CAP=8,POINT=10;
 export const nb=i=>{const x=i%N,y=(i/N)|0,o=[];if(x)o.push(i-1);if(x<N-1)o.push(i+1);if(y)o.push(i-N);if(y<N-1)o.push(i+N);return o};
 export const around=(i,r)=>{const x=i%N,y=(i/N)|0,o=[];for(let Y=Math.max(0,y-r);Y<=Math.min(N-1,y+r);Y++)for(let X=Math.max(0,x-r);X<=Math.min(N-1,x+r);X++)if(X!==x||Y!==y)o.push(Y*N+X);return o};
 let uid=1;
-export const rnd=n=>Math.floor(Math.random()*n);
+// All luck in the rules comes from rand(). Free play uses Math.random. A Daily run carries its own
+// stream in R.rs, so the same moves on the same day always turn out the same, even after a reload.
+let rand=Math.random;
+export const useRandom=R=>{rand=R?.rs==null?Math.random:()=>{R.rs=(R.rs+0x6D2B79F5)|0;let t=Math.imul(R.rs^(R.rs>>>15),1|R.rs);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296}};
+// Restarts a Daily's stream at each round and shop, so everyone gets the same start there whatever they did before.
+export const reseed=(R,stage)=>{if(R.day==null)return;let h=2166136261;for(const c of `${R.day}/${R.lvl}/${stage}`)h=Math.imul(h^c.charCodeAt(0),16777619);R.rs=h|0;useRandom(R)};
+export const rnd=n=>Math.floor(rand()*n);
 export const COIN=6; // coins are a seventh tile that only matches other coins
 // Shop prices, in coins.
 export const GEMS={bomb:5,spark:5,beam:5,drill:5,star:4,glass:4,seed:6,bell:6,vault:4,egg:6,hourglass:6,prism:8};
@@ -13,9 +19,9 @@ export const ITEMS={hammer:1,dynamite:3,candle:4,shuffle:1,rain:3,tonic:3};
 // R is the run: {gems:{type:copies}, rate per copy, coinRate, coins, relics:[ids], items:[ids], left, ...}
 export const owned=R=>Object.values(R.gems).reduce((a,n)=>a+n,0);
 export const special=R=>Math.min(.3,R.rate*owned(R))*(R.relics.includes('dice')?2:1);
-export function pickType(R){const w=p=>R.gems[p]*(p==='bomb'&&R.relics.includes('keg')?1.5:1),k=Object.keys(R.gems);let x=Math.random()*k.reduce((a,p)=>a+w(p),0);for(const p of k)if((x-=w(p))<0)return p;return k[0]||null}
-export const roll=R=>Math.random()<R.coinRate?COIN:rnd(R.colors);
-export function mk(R,c=roll(R),force){const p=c===COIN?null:force||(Math.random()<special(R)?pickType(R):null);if(p)R.seen[p]=(R.seen[p]||0)+1;return {id:uid++,c,p}}
+export function pickType(R){const w=p=>R.gems[p]*(p==='bomb'&&R.relics.includes('keg')?1.5:1),k=Object.keys(R.gems);let x=rand()*k.reduce((a,p)=>a+w(p),0);for(const p of k)if((x-=w(p))<0)return p;return k[0]||null}
+export const roll=R=>rand()<R.coinRate?COIN:rnd(R.colors);
+export function mk(R,c=roll(R),force){const p=c===COIN?null:force||(rand()<special(R)?pickType(R):null);if(p)R.seen[p]=(R.seen[p]||0)+1;return {id:uid++,c,p}}
 export function runs(b){const out=[];
  for(const [dir,at] of [['h',(l,k)=>l*N+k],['v',(l,k)=>k*N+l]])for(let l=0;l<N;l++)for(let k=0;k<N;){const c=b[at(l,k)].c;let e=k+1;while(e<N&&b[at(l,e)].c===c)e++;
   if(e-k>=3){const cells=[];for(let j=k;j<e;j++)cells.push(at(l,j));out.push({c,cells,dir,len:e-k})}k=e}
@@ -69,7 +75,7 @@ export function* resolve(b,R,swap,pre){const has=r=>R.relics.includes(r),hit=new
  if(has('snow')){if(R.snow){hit.add('snow');plus('snow',R.snow)}mult+=R.snow;R.snow=casc>1?R.snow+1:0}
  if(has('album')&&used){mult+=kinds.size;plus('album',kinds.size);hit.add('album')}
  if(has('purist')){x*=by.purist=used?.6:3;hit.add('purist')}
- if(has('coin')){x*=by.coin=Math.random()<.5?3:.5;hit.add('coin')}
+ if(has('coin')){x*=by.coin=rand()<.5?3:.5;hit.add('coin')}
  if(has('crown')){x*=by.crown=2;hit.add('crown')}
  if(has('last')){x*=by.last=last?3:.75;if(last)hit.add('last')}
  if(has('four')){x*=by.four=.4;hit.add('four')}
@@ -83,5 +89,6 @@ export const newRun=(mode,rate,coinRate)=>({v:4,mode,rate,coinRate,lvl:0,coins:0
 // End of round: 1 coin per unused move, up to 5, plus Piggy Bank interest.
 export const payday=R=>{const spare=Math.max(0,Math.min(5,Math.floor(R.left/(R.mode==='time'?3:1)))),piggy=R.relics.includes('piggy')?Math.min(6,Math.floor(R.coins/4)):0;R.coins+=spare+piggy;return {spare,piggy}};
 export const NEEDS={cross:R=>R.gems.beam||R.gems.drill,keg:R=>R.gems.bomb,fuse:owned,dice:owned,album:owned,midas:owned,magnet:owned,purist:owned};
-export const some=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
-export const stock=R=>({gems:some(ALL,3),relics:some(Object.keys(RELICS).filter(k=>!R.relics.includes(k)&&(!NEEDS[k]||NEEDS[k](R))),3),items:some(Object.keys(ITEMS),2)});
+export const shuffle=a=>{const o=[...a];for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return o};
+export const some=(a,n)=>shuffle(a).slice(0,n);
+export const stock=R=>({gems:some(ALL,3),relics:shuffle(Object.keys(RELICS)).filter(k=>!R.relics.includes(k)&&(!NEEDS[k]||NEEDS[k](R))).slice(0,3),items:some(Object.keys(ITEMS),2)});
