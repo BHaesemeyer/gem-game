@@ -94,9 +94,6 @@ aside{display:grid;gap:16px;align-content:start}
 #help h2,#stats h2{outline:0;font-size:24px;margin-bottom:6px}#help>p{color:var(--soft);margin-bottom:16px}
 #how{list-style:none;padding:0;display:grid;gap:14px;margin-bottom:20px}
 #how li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;line-height:1.4}#how svg{width:36px;height:36px;display:block}
-#pace{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-#pace button{font-weight:400;font-size:14px;padding:10px 8px}#pace b{display:block;font-size:16px}
-#pace [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #help .go{flex:1;min-height:50px;font-size:17px}
 
 /* Panels and buttons ease in and give a little when pressed. */

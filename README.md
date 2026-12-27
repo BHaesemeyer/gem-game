@@ -8,7 +8,7 @@ A calm match-3 roguelike. Line up gems to hit a target score, line up coins to e
 npm install
 npm run dev      # play locally, reloads as you edit
 npm test         # check the rules
-npm run balance  # simulate 250 runs and print scores, win rates and coins
+npm run balance  # simulate players of different skill and print how far they get
 npm run build    # production build in dist/
 ```
 
@@ -25,7 +25,8 @@ The game runs at https://gems.dungeonsanddegenerates.com on Cloudflare Workers, 
 | `src/main.js` | The board, animation, input, shop and help screens. |
 | `src/style.css` | The look. All colors, light and dark, are variables at the top. |
 | `src/juice.js` | Animation: falling, pops, a look for each special gem, flying coins. Off when the device asks for reduced motion. |
-| `sim/balance.js` | A bot that plays whole runs, for tuning. |
+| `sim/players.js` | Simulated players, from beginners to experts chasing one build. |
+| `sim/balance.js` | Prints how far each of them gets, for tuning. |
 | `test/engine.test.js` | Tests for the rules. |
 
 ## Daily and stats
@@ -51,11 +52,11 @@ Each natural chain adds 1 to the multiplier. Explosions add gem value but don't 
 
 ## How a run works
 
-Missing a target ends the run, and the next one starts at round 1. The run is saved after every move, so a refresh resumes the same board and can’t be used to retry.
+Free play has no last round: the furthest round reached is the thing to beat. The Daily has five. Missing a target ends the run, and the next one starts at round 1. The run is saved after every move, so a refresh resumes the same board and can’t be used to retry.
 
 ## Common changes
 
 - **How often coins and special gems drop:** `COINS` and `RATE` at the top of `src/main.js`.
 - **Prices:** `GEMS`, `RELICS` and `ITEMS` at the top of `src/engine.js`.
-- **Difficulty:** `TARGETS` in the same file. Run `npm run balance` afterward.
+- **Difficulty:** `FREE` in the same file for Free play, `TARGETS` for the Daily. Run `npm run balance` afterward: no player should be "unstoppable".
 - **New relic:** add a price to `RELICS`, its effect in `resolve()`, its text to `RL` and its type to `KIND` in `src/content.js`.

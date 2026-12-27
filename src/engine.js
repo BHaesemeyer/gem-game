@@ -30,14 +30,14 @@ export function moves(b){const out=[];for(let i=0;i<N*N;i++)for(const j of [i%N<
 export function fresh(R){let b,cs;do{cs=[];for(let i=0;i<N*N;i++){let c;do c=roll(R);while((i%N>1&&cs[i-1]===c&&cs[i-2]===c)||(i>=2*N&&cs[i-N]===c&&cs[i-2*N]===c));cs.push(c)}b=cs.map(c=>({c}))}while(!moves(b).length);return cs.map(c=>mk(R,c))}
 // One move, one step at a time. Score = gem value x 10 x multiplier. Only natural matches raise the multiplier; power bursts just add gems.
 export function* resolve(b,R,swap,pre){const has=r=>R.relics.includes(r),hit=new Set(),kinds=new Set();const by={},plus=(k,n)=>{by[k]=(by[k]||0)+n};let val=0,mult=0,casc=0,gain=0,pay=0,r;
- const last=R.left<=(R.mode==='time'?15:5);
+ const last=R.left<=5,room=hasCap(R)?GIVE-(R.given||0):Infinity;
  while(((r=runs(b)).length||pre)&&casc<CAP){casc++;mult++;const done=new Set(),matched=new Map();
   for(const q of r){if(has('abacus')&&q.len>3){mult+=3;plus('abacus',3);hit.add('abacus')}if(q.c===COIN&&q.len>3)pay+=q.len>4?5:2;for(const i of q.cells)matched.set(i,q.dir)}
   let wave=new Set([...matched.keys(),...(pre||[])]),first=true;pre=null;
   while(wave.size){wave.forEach(i=>done.add(i));const next=new Set(),fx=[],conv=[],eggs=[],add=j=>{if(!done.has(j))next.add(j)};
    if(!first&&has('fuse')){mult++;plus('fuse',1);hit.add('fuse')}
    for(const i of wave){const g=b[i],x=i%N,y=(i/N)|0;let v=1;
-    if(g.p){kinds.add(g.p);R.popped[g.p]=(R.popped[g.p]||0)+1;fx.push({p:g.p,c:g.c,i})}
+    if(g.p){kinds.add(g.p);R.popped[g.p]=(R.popped[g.p]||0)+1;fx.push({p:g.p==='hourglass'&&gain>=room?'lost':g.p,c:g.c,i})}
     if(first)R.plain++;else R.power++;
     if(g.c===COIN){if(matched.has(i)&&first||has('magnet')){pay++;fx.push({p:'coin',c:COIN,i});if(!matched.has(i))hit.add('magnet')}else fx.push({p:'lost',c:COIN,i});if(has('mint'))v=0}
     if(g.p&&has('midas')){pay++;plus('midas',1);hit.add('midas')}
@@ -53,7 +53,7 @@ export function* resolve(b,R,swap,pre){const has=r=>R.relics.includes(r),hit=new
     else if(g.p==='seed')nb(i).forEach(j=>conv.push([j,g.c]));
     else if(g.p==='egg')for(let k=0;k<2;k++)eggs.push(rnd(N*N));
     else if(g.p==='bell')mult+=2;
-    else if(g.p==='hourglass')gain+=1;
+    else if(g.p==='hourglass'&&gain<room)gain++;
     for(const j of nb(i))if(b[j].p==='glass')add(j)}
    yield {t:'pop',cells:[...wave],fx,val,mult,casc,pay};
    for(const [j,c] of conv)if(!done.has(j)&&!next.has(j))b[j].c=c;
@@ -64,6 +64,7 @@ export function* resolve(b,R,swap,pre){const has=r=>R.relics.includes(r),hit=new
   for(const i in keepers)b[i]=keepers[i];swap=null;
   for(let x=0;x<N;x++){const keep=[];for(let y=N-1;y>=0;y--)if(!done.has(y*N+x))keep.push(b[y*N+x]);let up=0;for(let y=N-1;y>=0;y--)b[y*N+x]=keep[N-1-y]||Object.assign(mk(R),{from:-(++up)})}
   yield {t:'fall',val,mult,casc}}
+ R.given=(R.given||0)+gain;
  b.forEach(g=>{if(g.p==='vault')g.age=Math.min(12,(g.age||0)+1)});
  if(has('mint')&&pay){plus('mint',pay);pay*=2;hit.add('mint')}
  let x=1;const used=kinds.size>0;
@@ -81,13 +82,22 @@ export function* resolve(b,R,swap,pre){const has=r=>R.relics.includes(r),hit=new
  if(has('four')){x*=by.four=.4;hit.add('four')}
  if(runs(b).length||!moves(b).length){const h=runs(b).length>0;fresh(R).forEach((g,i)=>b[i]=g);yield {t:'reset',hot:h,val,mult,casc}}
  return {val,mult,x,casc,gain,pay,by,hit:[...hit],score:Math.round(val*POINT*mult*x)}}
+// Goals. The Daily has these five.
 export const TARGETS=[1400,2200,3500,5000,6500];
-export const targetFor=R=>Math.round((R.lvl<5?TARGETS[R.lvl]:TARGETS[4]*1.35**(R.lvl-4))*(R.relics.includes('long')?1.25:1)*(R.relics.includes('iou')?1.15:1)/100)*100;
-export const limitFor=R=>R.mode==='time'?60+(R.relics.includes('long')?20:0)-(R.relics.includes('crown')?18:0)-(R.relics.includes('fuse')?9:0):20+(R.relics.includes('long')?7:0)-(R.relics.includes('crown')?6:0)-(R.relics.includes('fuse')?3:0);
-export const setLevel=R=>{R.shapes=R.lvl>=2;R.colors=(R.lvl>=4?6:5)-(R.relics.includes('four')?1:0);R.slow=R.snow=0;R.well=R.tonic=false;R.left=limitFor(R)};
-export const newRun=(mode,rate,coinRate)=>({v:4,mode,rate,coinRate,lvl:0,coins:0,relics:[],gems:{},items:[],seen:{},popped:{},plain:0,power:0});
+// Free play has no last round. Each goal is a bigger step up than the one before, so a run always ends somewhere,
+// however strong the build. Run `npm run balance` after changing these.
+export const FREE={first:900,step:1.35,climb:1.05,ease:.8}; // ease: from round 5, when amethysts make matches rarer
+export const goalFor=(lvl,daily)=>daily?TARGETS[lvl]:FREE.first*FREE.step**lvl*FREE.climb**(lvl*(lvl-1)/2)*(lvl<4?1:FREE.ease);
+export const targetFor=R=>{const goal=goalFor(R.lvl,R.day!=null)*(R.relics.includes('long')?1.25:1)*(R.relics.includes('iou')?1.15:1),unit=10**Math.max(2,Math.floor(Math.log10(goal))-1);return R.day!=null?Math.round(goal/100)*100:Math.round(goal/unit)*unit};
+// The most moves Hourglasses can give back in one round. Without a limit, enough of them make a round last forever.
+// Dailies up to day 725 were played without it.
+export const GIVE=10;
+const hasCap=R=>R.day==null||R.day>725;
+export const limitFor=R=>20+(R.relics.includes('long')?7:0)-(R.relics.includes('crown')?6:0)-(R.relics.includes('fuse')?3:0);
+export const setLevel=R=>{R.shapes=R.lvl>=2;R.colors=(R.lvl>=4?6:5)-(R.relics.includes('four')?1:0);R.slow=R.snow=0;R.well=R.tonic=false;R.given=0;R.left=limitFor(R)};
+export const newRun=(rate,coinRate)=>({v:4,rate,coinRate,lvl:0,coins:0,relics:[],gems:{},items:[],seen:{},popped:{},plain:0,power:0});
 // End of round: 1 coin per unused move, up to 5, plus Piggy Bank interest.
-export const payday=R=>{const spare=Math.max(0,Math.min(5,Math.floor(R.left/(R.mode==='time'?3:1)))),piggy=R.relics.includes('piggy')?Math.min(6,Math.floor(R.coins/4)):0;R.coins+=spare+piggy;return {spare,piggy}};
+export const payday=R=>{const spare=Math.max(0,Math.min(5,R.left)),piggy=R.relics.includes('piggy')?Math.min(6,Math.floor(R.coins/4)):0;R.coins+=spare+piggy;return {spare,piggy}};
 export const NEEDS={cross:R=>R.gems.beam||R.gems.drill,keg:R=>R.gems.bomb,fuse:owned,dice:owned,album:owned,midas:owned,magnet:owned,purist:owned};
 export const shuffle=a=>{const o=[...a];for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return o};
 export const some=(a,n)=>shuffle(a).slice(0,n);

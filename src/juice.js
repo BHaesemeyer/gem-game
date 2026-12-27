@@ -78,7 +78,7 @@ export function power(fx,b,o){measure();const left=x=>x-box.left+u*.2,right=x=>b
   else if(e.p==='bell'){for(let k=0;k<3;k++)add('ring',{x,y,r:u*(1+k*.55),w:u*.1,c:'#fbe9b8',ms:900,wait:k*130});label(e.i,'+2 mult')}
   else if(e.p==='star'){add('bloom',{x,y,r:u*1.7,c:'#fbe9b8',a:1,ms:640});add('spark',{x,y,r:u*1.1,c:'#fbe9b8',ms:620});sparks(x,y,7,'#fbe9b8',u*1.5,60);label(e.i,'+8',90)}
   else if(e.p==='vault'){add('bloom',{x,y,r:u*1.5,c:'#f6dc9a',a:1,ms:700});for(let k=9;k--;)add('spark',{x:x+R(-.4,.4)*u,y,vy:-R(1,2.6)*u,r:u*R(.1,.2),c:'#f6dc9a',ms:R(600,1000),wait:R(0,200)});label(e.i,'Open!',60)}
-  else if(e.p==='hourglass'){add('ring',{x,y,r:u*1.3,w:u*.14,c:'#cfe6f2',ms:800});sparks(x,y,5,'#cfe6f2',u*1.2);label(e.i,o.timed?'+3 s':'+1 move',60)}
+  else if(e.p==='hourglass'){add('ring',{x,y,r:u*1.3,w:u*.14,c:'#cfe6f2',ms:800});sparks(x,y,5,'#cfe6f2',u*1.2);label(e.i,'+1 move',60)}
   else if(e.p==='egg'){add('bloom',{x,y,r:u*1.4,c:'#e4d9f5',a:.9,ms:700});sparks(x,y,8,'#e4d9f5',u*1.7)}
   else if(e.p==='glass')for(let k=9;k--;){const a=R(0,TAU);add('shard',{x,y,vx:Math.cos(a)*u*3,vy:Math.sin(a)*u*3-u,fall:u*7,r:u*R(.08,.17),g:3,c:'#e8f3f6',h:'#ffffff',rot:a,spin:R(-6,6),ms:R(520,860)})}
   else if(e.p==='lost')add('coin',{x,y,X:R(-.3,.3)*u,Y:u*1.1,mx:0,my:-u*.6,r:u*.3,turns:1,ms:420})}

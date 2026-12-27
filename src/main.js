@@ -2,14 +2,14 @@ import './style.css';
 import './extras.css';
 import {N, nb, around, rnd, COIN, GEMS, RELICS, ITEMS, owned, special, runs, moves, fresh, resolve, targetFor, setLevel, newRun, payday, some, shuffle, stock, reseed, useRandom} from './engine.js';
 import {G, COINART, P, RL, IT, KIND, KN} from './content.js';
-import {newDaily, isOver, today, dateLabel, untilMidnight, readChallenge} from './daily.js';
-import {recordRun} from './stats.js';
+import {DAILY_ROUNDS, newDaily, isOver, today, dateLabel, untilMidnight, readChallenge} from './daily.js';
+import {recordRun, loadFree} from './stats.js';
 import {track} from './track.js';
 import {glide, drop, leave, wobble, spot, pop, power, earned, cheer, glint, count, clear} from './juice.js';
 import {resultHtml, statsHtml, challengeNote, share} from './panels.js';
 
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),fmt=n=>Math.round(n).toLocaleString('en-US');
-const SLOTS=5,ROUNDS=5;
+const SLOTS=5;
 // Chance of a special gem per one owned, and of a coin, for every new tile.
 const RATE=.02,COINS=.12;
 const icon=p=>`<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">${P[p].i}</svg>`;
@@ -44,17 +44,19 @@ function hud(){$('s2').hidden=!!S.over;$('restart').hidden=isDaily();if(!$('coin
  count($('score'),S.score,fmt);$('target').textContent=fmt(T);$('sbar').style.width=Math.min(100,S.score/T*100)+'%';$('sbar').classList.toggle('full',S.score>=T);
  $('fz').hidden=S.lvl<3;$('fbar').style.width=Math.min(100,S.meter/20*100)+'%';$('frenzy').disabled=!(S.meter>=20&&!S.used&&S.frenzy<=0&&S.on);
  $('frenzy').textContent=S.used?'Frenzy used this round':S.meter>=20?'Start Frenzy: 10 free seconds':'Chains fill Frenzy';
- $('road').innerHTML=`<span>Round ${S.lvl+1}${S.lvl<ROUNDS?` of ${ROUNDS}`:''}</span>${S.lvl<ROUNDS?`<span aria-hidden="true">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<S.lvl?'done':i===S.lvl?'now':''}"></i>`).join('')}</span>`:''}`}
+ $('road').innerHTML=isDaily()?`<span>Round ${S.lvl+1} of ${DAILY_ROUNDS}</span><span aria-hidden="true">${Array.from({length:DAILY_ROUNDS},(_,i)=>`<i class="${i<S.lvl?'done':i===S.lvl?'now':''}"></i>`).join('')}</span>`:`<span>Round ${S.lvl+1}${furthest()}</span>`}
+// The round to beat in Free play, once there is one.
+function furthest(){const best=S.over?0:loadFree().bestRound;return !best?'':S.lvl+1>best?' · New best':` · Best ${best}`}
 const relicText=r=>`<b>${RL[r].n} <u class="k ${KIND[r]}">${KN[KIND[r]]}</u></b><span>${RL[r].up}</span>${RL[r].dn?`<i>${RL[r].dn}</i>`:''}`;
 function relics(){$('relics').innerHTML=`<h2>Relics ${S.relics.length} of ${SLOTS}</h2>`+(S.relics.map(r=>`<div id="r-${r}">${relicText(r)}<em></em></div>`).join('')||'<p>Buy your first in the shop after this round.</p>');}
 function items(){$('items').innerHTML=`<h2>Items ${S.items.length} of 3</h2>`+(S.items.length?`<div class="row">${S.items.map((k,i)=>`<button id="i-${i}" aria-pressed="${armed===i}" title="${IT[k].d}">${IT[k].n}</button>`).join('')}</div>`:'<p>One-use helpers from the shop.</p>');S.items.forEach((k,i)=>$('i-'+i).onclick=()=>use(i))}
 function bag(){const k=Object.keys(S.gems);$('bag').innerHTML=k.length?k.map(p=>`<div>${icon(p)}<span><b>${P[p].n}${S.gems[p]>1?' ×'+S.gems[p]:''}</b>${P[p].d}</span></div>`).join(''):'<p>None yet. Buy them in the shop and they start dropping onto the board.</p>'}
 let ct;function call(t){$('call').innerHTML=`<span>${t}</span>`;$('call').classList.add('on');clearTimeout(ct);ct=setTimeout(()=>$('call').classList.remove('on'),1200)}
-const effects=st=>{pop(st.cells,S.b,els);power(st.fx,S.b,{els,keg:S.relics.includes('keg'),cross:S.relics.includes('cross'),timed:S.mode==='time'})};
+const effects=st=>{pop(st.cells,S.b,els);power(st.fx,S.b,{els,keg:S.relics.includes('keg'),cross:S.relics.includes('cross')})};
 const spent=()=>S.left<=0&&S.frenzy<=0;
 async function swap(i,j){if(busy||!S.on||spent())return;const run=dead;busy=true;sel=-1;hinted=[];cur=j;const b=S.b;[b[i],b[j]]=[b[j],b[i]];draw('swap');await wait(240);if(run!==dead)return;
  if(!runs(b).length){[b[i],b[j]]=[b[j],b[i]];tone(196,.2,.03);cur=i;draw('swap');await wait(240);[i,j].forEach(k=>wobble(els.get(b[k].id)));if(run===dead){busy=false;clockEnd()}return}
- await playOut([i,j],null,S.mode==='time'||S.frenzy>0)}
+ await playOut([i,j],null,S.frenzy>0)}
 async function playOut(sw,pre,free){busy=true;if(!S.moved){S.moved=true;track(S,{day:today(),first:true})}const run=dead,b=S.b,it=resolve(b,S,sw,pre);let r,last=1,n=0,paid=0;const hits=new Set();
  while(!(r=it.next()).done){const s=r.value,ms=Math.max(230,330-10*n++);
   if(s.t==='pop'){s.cells.forEach(k=>hits.add(k));effects(s);tone(note(Math.min(n+s.mult-1,11)));if(s.pay>paid){paid=s.pay;navigator.vibrate?.(25);tone(784,.4,.04)}$('calc').innerHTML=`<b class="value">${fmt(s.val)} value</b> × 10 × <b class="mult">${s.mult} multiplier</b>`;if(s.casc>=3&&s.casc>last){call('Chain '+s.casc);last=s.casc}await wait(ms)}
@@ -63,32 +65,32 @@ async function playOut(sw,pre,free){busy=true;if(!S.moved){S.moved=true;track(S,
  const v=r.value;if(v.score)earned([...hits],'+'+fmt(v.score));$('calc').innerHTML=`<b class="value">${fmt(v.val)} value</b> × 10 × <b class="mult">${v.mult} multiplier</b>${v.x!==1?` × <b class="score2">${+v.x.toFixed(2)} final</b>`:''} = ${fmt(v.score)}${v.pay?`, and +${v.pay} coins`:''}`;
  S.relics.forEach(q=>{const e=$('r-'+q)?.querySelector('em');if(!e)return;const n=v.by[q],k=KIND[q];e.textContent=n==null?'':k==='score'||q==='four'?`Last move: × ${n} score`:`Last move: ${n<0?'−':'+'}${fmt(Math.abs(n))} ${k==='mult'?'multiplier':k==='coins'?'coins':'gem value'}`});
  v.hit.forEach(q=>{const e=$('r-'+q);if(e){e.classList.add('fire');setTimeout(()=>e.classList.remove('fire'),450)}});
- if(!free)S.left--;S.left+=v.gain*(S.mode==='time'?3:1);S.coins+=v.pay;
+ if(!free)S.left--;S.left+=v.gain;S.coins+=v.pay;
  const short=S.score<targetFor(S);S.score+=v.score;if(S.lvl>=3&&!S.used&&v.casc>1)S.meter+=v.casc;busy=false;draw();hud();bag();save();
  if(S.score>=targetFor(S)){if(!isDaily())return endRound();if(short){call('Goal reached');$('tip').textContent='Goal reached. Every move from here adds to your score.'}}clockEnd()}
 function use(i){if(busy||!S.on)return;const k=S.items[i];if(IT[k].aim){armed=armed===i?null:i;$('tip').textContent=armed===null?'Put away.':`${IT[k].n}: tap a gem.`;return items()}
  S.items.splice(i,1);armed=null;sel=-1;hinted=[];
- if(k==='candle')S.left+=S.mode==='time'?15:5;
+ if(k==='candle')S.left+=5;
  if(k==='tonic'){S.tonic=true;$('tip').textContent='Your next move scores triple.'}
  if(k==='shuffle'){let t=0;do S.b=shuffle(S.b);while((runs(S.b).length||!moves(S.b).length)&&t++<500);if(runs(S.b).length)S.b=fresh(S)}
  if(k==='rain'){some(S.b.filter(g=>g.c!==COIN&&!g.p),6).forEach(g=>g.c=COIN);draw();if(runs(S.b).length)return playOut(null,null,true);if(!moves(S.b).length)S.b=fresh(S)}
  draw();hud();save()}
-function clockEnd(){if(!S.on||busy||!spent())return;if((S.mode==='moves'&&S.meter>=20&&!S.used)||S.items.length){$('tip').textContent='No moves left. '+(S.items.length?'An item':'Frenzy')+' can still help, or you can finish here.';return hud()}endRound()}
-function tick(){if(!S?.on||busy||$('help').open||$('stats').open)return;if(S.frenzy>0){S.frenzy-=.1;if(S.frenzy<=0){S.frenzy=0;clockEnd()}hud()}else if(S.mode==='time'&&S.left>0){const w=Math.ceil(S.left);S.left=Math.max(0,S.left-.1);if(Math.ceil(S.left)!==w)hud();clockEnd()}}
+function clockEnd(){if(!S.on||busy||!spent())return;if((S.meter>=20&&!S.used)||S.items.length){$('tip').textContent='No moves left. '+(S.items.length?'An item':'Frenzy')+' can still help, or you can finish here.';return hud()}endRound()}
+function tick(){if(!S?.on||busy||$('help').open||$('stats').open)return;if(S.frenzy>0){S.frenzy-=.1;if(S.frenzy<=0){S.frenzy=0;clockEnd()}hud()}}
 setInterval(tick,100);
 function show(html){$('panel').classList.toggle('enter',!!html&&$('panel').hidden);$('play').hidden=!!html;$('panel').hidden=!html;$('panel').innerHTML=html||''}
 // Free play moves on as soon as the goal is reached. A Daily round plays every move, for the high score.
 function endRound(){const win=S.score>=targetFor(S);S.on=false;S.rounds.push([win?'won':'lost',S.score]);hud();if(win)[523,659,784].forEach((f,k)=>setTimeout(()=>tone(f,.6),k*160));if(win)cheer(els,S.b);
  if(!win)return endRun();const run=dead;setTimeout(()=>{if(run===dead)isOver(S)?endRun():shop()},1250)}
 // A missed goal ends the run for good. A Daily also ends after its last round, and stays on its result until the next day.
-function endRun(){S.over=true;save();recordRun(S);track(S,{day:today()});result()}
+function endRun(){S.over=true;S.before=loadFree().bestRound;save();recordRun(S);track(S,{day:today()});result()}
 function result(){show(resultHtml(S,challenge));hud();relics();scrollTo(0,0);clock();const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
- on('again',()=>start(S.mode));on('toFree',()=>go('free'));on('toDaily',()=>go('daily'));on('seeStats',openStats);
+ on('again',()=>start());on('toFree',()=>go('free'));on('toDaily',()=>go('daily'));on('seeStats',openStats);
  on('share',async()=>{const how=await share(S);$('shareNote').textContent={copied:'Copied. Paste it to a friend.',failed:'Sharing didn’t work in this browser.'}[how]||'';if(how==='shared'||how==='copied')track(S,{day:today(),shared:true})})}
 function shop(){S.paid=payday(S);reseed(S,'shop');S.shop={...stock(S),reroll:2};shopDraw();scrollTo(0,0);hud();relics()}
 function shopDraw(note=''){save();const k=S.shop,{spare,piggy}=S.paid,can=n=>S.coins>=n;
  const row=(t,id,n,pic,name,d,dn,off)=>`<button class="buy" id="${t}-${id}" ${off||!can(n)?'disabled':''}>${pic}<span><b>${name}</b>${d}${dn?`<i>${dn}</i>`:''}</span>${cost(n)}</button>`;
- show(`<div class="till"><h2>${S.lvl===4?'Run complete!':'Shop'}</h2><b class="cost big">${coinIcon}${S.coins}</b></div><p aria-live="polite">${note||[S.lvl===4?'You finished all five rounds. Keep going as long as you like.':'',spare?`+${spare} for unused moves.`:'',piggy?`+${piggy} from your Piggy Bank.`:'','Spend it or save it.'].filter(Boolean).join(' ')}</p>
+ show(`<div class="till"><h2>Shop</h2><b class="cost big">${coinIcon}${S.coins}</b></div><p aria-live="polite">${note||[spare?`+${spare} for unused moves.`:'',piggy?`+${piggy} from your Piggy Bank.`:'','Spend it or save it.'].filter(Boolean).join(' ')}</p>
  <h3>Special gems</h3><div class="pick">${k.gems.map(g=>row('g',g,GEMS[g],icon(g),P[g].n+(S.gems[g]?` (you have ${S.gems[g]})`:''),P[g].d)).join('')||'<p>Sold out.</p>'}</div>
  <h3>Relics, ${S.relics.length} of ${SLOTS}</h3><div class="pick">${k.relics.map(q=>row('b',q,RELICS[q],'',`${RL[q].n} <u class="k ${KIND[q]}">${KN[KIND[q]]}</u>`,RL[q].up,RL[q].dn,S.relics.length>=SLOTS)).join('')||'<p>Sold out.</p>'}</div>
  <h3>Items, ${S.items.length} of 3</h3><div class="pick">${k.items.map(q=>row('n',q,ITEMS[q],'',IT[q].n,IT[q].d,'',S.items.length>=3)).join('')||'<p>Sold out.</p>'}</div>
@@ -107,12 +109,12 @@ function round(){dead++;reseed(S,'round');if(S.rounds.length)track(S,{day:today(
  const want=S.lvl===2?m=>m.len===4&&!m.cs.includes(COIN):S.lvl===4&&S.colors===6?m=>m.cs.includes(5):nw?m=>m.ps.includes(nw):S.lvl===0?m=>m.cs.includes(COIN):()=>true;let m;
  for(let t=0;t<900&&!m;t++){S.seen={...seen};S.b=fresh(S);if(nw&&S.lvl!==2){const g=S.b[rnd(64)];if(g.c!==COIN)g.p=nw}m=moves(S.b).find(want)}
  m=m||moves(S.b)[0];hinted=[m.i,m.j];lay();
- $('tip').textContent=['Line up gems to score. Line up coins to earn money for the shop. Start with the highlighted pair.',nw?`${P[nw].n} gems are in play. Match the highlighted one to set it off.`:'Line up more coins to afford more next time.','New: four gems in a line leave a special gem behind. Five leave a Prism. Longer coin lines pay a bonus.','New: chains fill Frenzy, 10 seconds of free moves.',S.colors===6?'New: amethysts are mixed in, so matches are rarer.':'Your missing color keeps the sixth one away.'][S.lvl]||'Nothing new this round. Just a bigger goal.';save()}
+ $('tip').textContent=['Line up gems to score. Line up coins to earn money for the shop. Start with the highlighted pair.',nw?`${P[nw].n} gems are in play. Match the highlighted one to set it off.`:'Line up more coins to afford more next time.','New: four gems in a line leave a special gem behind. Five leave a Prism. Longer coin lines pay a bonus.','New: chains fill Frenzy, 10 seconds of free moves.',S.colors===6?'New: amethysts are mixed in, so matches are rarer.':'Your missing color keeps the sixth one away.'][S.lvl]||'A new round, and a slightly bigger goal. Take your time.';save()}
 setInterval(()=>{if(S?.on&&!busy)glint()},2600);
 function lay(){clear();els.forEach(e=>e.remove());els.clear();show('');relics();bag();draw();hud();$('calc').textContent=''}
 // Pick up a saved round exactly where it was left.
 function resume(){S.b.forEach((g,i)=>g.id='s'+i);lay();$('tip').textContent='Welcome back. Your round is just as you left it.';if(!isDaily()&&S.score>=targetFor(S))endRound();else clockEnd()}
-function start(mode,began=true){S={...newRun(mode,RATE,COINS),rounds:[],session:Date.now(),began};useRandom(S);round()}
+function start(began=true){S={...newRun(RATE,COINS),rounds:[],session:Date.now(),began};useRandom(S);round()}
 function startDaily(){S={...newDaily(today()),began:false};useRandom(S);round()}
 function tap(i){if(busy||!S.on)return;cur=i;if(armed!==null){const k=S.items.splice(armed,1)[0];armed=null;sel=-1;hinted=[];return void playOut(null,k==='hammer'?[i]:[i,...around(i,1)],true)}if(spent())return;if(sel>=0&&nb(sel).includes(i))return swap(sel,i);sel=sel===i?-1:i;draw()}
 let dn=null;const cell=e=>{const r=board.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);return x<0||y<0||x>=N||y>=N?-1:y*N+x};
@@ -127,21 +129,19 @@ try{sound=localStorage.getItem('gemSound')!=='off'}catch{}
 $('snd').setAttribute('aria-pressed',sound);
 $('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);try{localStorage.setItem('gemSound',sound?'on':'off')}catch{}};
 // One dialog, three uses: 'start' before a first game, 'help' from the question mark, 'new' before dropping a run.
-let ask='help',pace='moves';
-const HOW=[[gem(1),'Swap two neighboring gems to line up three or more of a kind.'],[gem(2,'star'),'Reach the round’s goal before you run out of moves. Chains and longer lines score more.'],[gem(COIN),'Line up coins to earn money. Between rounds, spend it in the shop on special gems, relics and items.'],[gem(5),'If you miss a goal, the run ends and the next one starts from round 1.']];
+let ask='help';
+const HOW=[[gem(1),'Swap two neighboring gems to line up three or more of a kind.'],[gem(2,'star'),'Reach the round’s goal before you run out of moves. Chains and longer lines score more.'],[gem(COIN),'Line up coins to earn money. Between rounds, spend it in the shop on special gems, relics and items.'],[gem(5),'There’s no last round, so see how far you can go. If you miss a goal, your next run starts from round 1.']];
 const HOW_DAILY=[HOW[0],[gem(2,'star'),'Play all your moves. Every point counts, and reaching the goal takes you to the next of 5 rounds.'],HOW[2],[gem(5),'Everyone gets the same boards today. You get one try, and a new Daily opens at midnight.']];
 const how=list=>$('how').innerHTML=list.map(([g,t])=>`<li>${g}<span>${t}</span></li>`).join('');
-function setPace(m){pace=m;document.querySelectorAll('#pace button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m))}
-function openHelp(kind){ask=kind;const daily=isDaily();how(daily?HOW_DAILY:HOW);const mid=S.lvl>0||S.plain>0||!!S.shop;setPace(S.mode);
+function openHelp(kind){ask=kind;const daily=isDaily();how(daily?HOW_DAILY:HOW);
  const friend=daily&&kind==='start'?challengeNote(challenge):'';$('friend').textContent=friend;$('friend').hidden=!friend;
  $('helpT').textContent={start:daily?'Today’s Daily':'Welcome to Gem Game',help:'How to play',new:'Start a new run?'}[kind];
  $('helpP').textContent={start:daily?`${dateLabel(S.day)}. The same puzzle for everyone, once a day.`:'A quiet little puzzle. Here’s all you need to know.',help:'Your game is paused while you read.',new:'This run will end, and you’ll begin again from round 1.'}[kind];
- $('how').hidden=kind==='new';$('pace').hidden=daily||kind==='help'||kind==='start'&&mid;
+ $('how').hidden=kind==='new';
  $('helpGo').textContent={start:'Start',help:'Back to the game',new:'Start new run'}[kind];$('helpNo').hidden=kind!=='new'&&!(daily&&kind==='start');$('helpNo').textContent=kind==='new'?'Keep playing':'Free play instead';
  $('help').showModal();$('help').scrollTop=0;$('helpT').focus({preventScroll:true})}
-document.querySelectorAll('#pace button').forEach(b=>b.onclick=()=>setPace(b.dataset.mode));
 $('helpNo').onclick=()=>{$('help').close();if(ask==='start')go('free')};
-$('helpGo').onclick=()=>{$('help').close();if(ask==='new'&&S.rounds.length)recordRun(S);if(ask==='new'||ask==='start'&&pace!==S.mode)start(pace);else if(ask==='start'){S.began=true;save()}};
+$('helpGo').onclick=()=>{$('help').close();if(ask==='new'&&S.rounds.length)recordRun(S);if(ask==='new')start();else if(ask==='start'){S.began=true;save()}};
 $('help').addEventListener('cancel',e=>{if(ask==='start')e.preventDefault()});
 
 $('frenzy').onclick=()=>{if(busy||!S.on||S.meter<20||S.used)return;S.used=true;S.frenzy=10;$('tip').textContent='Free moves! The clock waits while chains play out.';call('Frenzy');hud();save()};
@@ -149,7 +149,7 @@ $('frenzy').onclick=()=>{if(busy||!S.on||S.meter<20||S.used)return;S.used=true;S
 // Free play and the Daily are saved side by side, so switching between them loses nothing.
 function save(){try{if(isDaily())localStorage.setItem('gemDaily',JSON.stringify(S));else if(S.over)localStorage.removeItem('gemRun');else localStorage.setItem('gemRun',JSON.stringify(S))}catch{}}
 function load(which){try{const d=JSON.parse(localStorage.getItem(which==='daily'?'gemDaily':'gemRun'));if(d?.v!==4||which==='daily'&&d.day!==today())return null;
- if(which==='free'){d.rounds??=Array.from({length:d.lvl},()=>['won',0]);d.session??=Date.now()}return d}catch{return null}}
+ if(which==='free'){d.rounds??=Array.from({length:d.lvl},()=>['won',0]);d.session??=Date.now();if(d.mode==='time')d.left=Math.ceil(d.left/3);delete d.mode}return d}catch{return null}}
 addEventListener('pagehide',()=>{if(S.on&&!busy)save()});
 
 // ---- Daily, Free play and stats ----
@@ -157,7 +157,7 @@ let challenge=null;
 function go(which){if(S){if(busy)return;if(S.on)save()}dead++;armed=null;sel=-1;hinted=[];$('help').close();
  for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.go===which);try{localStorage.setItem('gemMode',which)}catch{}
  S=load(which);useRandom(S);
- if(!S||!S.began&&!S.lvl&&!S.plain)which==='daily'?startDaily():start('moves',false);
+ if(!S||!S.began&&!S.lvl&&!S.plain)which==='daily'?startDaily():start(false);
  else if(S.over){S.on=false;els.forEach(e=>e.remove());els.clear();bag();result()}
  else if(S.shop){S.on=false;relics();bag();hud();shopDraw()}
  else if(S.b&&S.on)resume();else round();

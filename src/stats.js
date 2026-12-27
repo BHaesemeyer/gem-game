@@ -16,7 +16,7 @@ export function recordRun(R){
   write(HISTORY,[...h,{day:R.day,total,cleared}].sort((a,b)=>a.day-b.day))}
  else{
   const f=loadFree();
-  write(FREE,{runs:f.runs+1,bestScore:Math.max(f.bestScore,total),bestRound:Math.max(f.bestRound,R.rounds.length)})}}
+  write(FREE,{runs:f.runs+1,bestScore:Math.max(f.bestScore,total),bestRound:Math.max(f.bestRound,R.lvl+1)})}}
 
 export function computeStats(history,now=today()){
  const days=new Set(history.map(g=>g.day)),games=history.length;

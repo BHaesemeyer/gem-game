@@ -13,7 +13,7 @@ export const dateLabel=day=>new Date(EPOCH+day*DAY).toLocaleDateString('en-US',{
 export const untilMidnight=(now=new Date())=>{const s=Math.max(0,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-now)/1000)),p=n=>String(n).padStart(2,'0');return `${Math.floor(s/3600)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`};
 
 // A run's score is every round added up. R.rounds holds [status, score] for the rounds already over.
-export const newDaily=day=>({...newRun('moves',.02,.12),day,rounds:[]});
+export const newDaily=day=>({...newRun(.02,.12),day,rounds:[]});
 export const totalOf=R=>R.rounds.reduce((sum,[,score])=>sum+score,0);
 export const clearedOf=R=>R.rounds.filter(([status])=>status==='won').length;
 export const isOver=R=>R.rounds.some(([status])=>status==='lost')||R.day!=null&&R.rounds.length>=DAILY_ROUNDS;

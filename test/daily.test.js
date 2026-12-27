@@ -29,7 +29,7 @@ test('everyone sees the same shop gems and items, whatever they did before', () 
   assert.deepEqual(shop({}), shop({coins: 30, relics: ['crown'], gems: {bomb: 2}}));
 });
 test('free play stays random', () => {
-  const R = newRun('moves', .02, .12); setLevel(R); reseed(R, 'round'); useRandom(R);
+  const R = newRun(.02, .12); setLevel(R); reseed(R, 'round'); useRandom(R);
   assert.equal(R.rs, undefined); assert.notEqual(colors(fresh(R)), colors(fresh(R)));
 });
 

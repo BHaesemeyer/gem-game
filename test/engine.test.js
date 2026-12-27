@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {N, COIN, GEMS, RELICS, ITEMS, runs, moves, fresh, resolve, newRun, setLevel, targetFor, payday, stock} from '../src/engine.js';
+import {N, COIN, GEMS, RELICS, ITEMS, runs, moves, fresh, resolve, newRun, setLevel, targetFor, payday, stock, TARGETS, GIVE} from '../src/engine.js';
 import {P, RL, IT} from '../src/content.js';
 
-const run = (over = {}) => { const R = Object.assign(newRun('moves', .02, .12), over); setLevel(R); return R; };
+const run = (over = {}) => { const R = Object.assign(newRun(.02, .12), over); setLevel(R); return R; };
 // A board with no matches at all, to place test gems on.
 const quiet = () => Array.from({length: N * N}, (_, i) => ({id: -i - 1, c: 10 + ((i % N) + 2 * ((i / N) | 0)) % 5, p: null}));
 const finish = it => { const steps = []; let r; while (!(r = it.next()).done) steps.push(r.value); return {...r.value, steps}; };
@@ -64,4 +64,17 @@ test('everything for sale has a name and description', () => {
   for (const k in GEMS) assert.ok(P[k]?.n && P[k].d, k);
   for (const k in RELICS) assert.ok(RL[k]?.n && RL[k].up, k);
   for (const k in ITEMS) assert.ok(IT[k]?.n && IT[k].d, k);
+});
+test('Free play goals climb faster every round, so no run goes on forever', () => {
+  const goal = lvl => targetFor(run({lvl}));
+  for (let l = 6; l < 40; l++) assert.ok(goal(l + 5) / goal(l) > 1.35 ** 5);
+});
+test('the Daily keeps its five goals', () => {
+  assert.deepEqual(TARGETS.map((_, lvl) => targetFor(run({lvl, day: 800}))), TARGETS);
+});
+test('Hourglasses give back at most ten moves a round', () => {
+  const pop = R => { const b = quiet(); for (const i of [0, 1, 2]) b[i].p = 'hourglass'; return finish(resolve(b, R, null, [0, 1, 2])).gain; };
+  const R = run({coinRate: 0}); R.given = GIVE - 2;
+  assert.equal(pop(R), 2); assert.equal(pop(R), 0);
+  setLevel(R); assert.equal(pop(R), 3);
 });

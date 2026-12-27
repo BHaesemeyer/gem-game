@@ -21,7 +21,7 @@ export const P={
  bell:{n:'Bell',d:'Adds 2 to the multiplier.',i:'<path d="M50 8Q78 12 78 50L90 74H10L22 50Q22 12 50 8Z"/><circle cx="50" cy="86" r="10"/>'},
  vault:{n:'Vault',d:'Gains 2 value for every move it waits.',i:'<path d="M12 44H88V92H12Z"/>'+L('M28 44V30Q28 10 50 10Q72 10 72 30V44',11)},
  egg:{n:'Egg',d:'Turns up to 2 random gems into special gems.',i:'<path d="M50 6Q84 34 84 62Q84 94 50 94Q16 94 16 62Q16 34 50 6Z"/>'},
- hourglass:{n:'Hourglass',d:'Gives back a move, or 3 seconds.',i:'<path d="M18 6H82V18Q80 38 58 50Q80 62 82 82V94H18V82Q20 62 42 50Q20 38 18 18Z"/>'},
+ hourglass:{n:'Hourglass',d:'Gives back a move, up to 10 each round.',i:'<path d="M18 6H82V18Q80 38 58 50Q80 62 82 82V94H18V82Q20 62 42 50Q20 38 18 18Z"/>'},
  prism:{n:'Prism',d:'Pops every gem of its color.',i:'<path d="M50 4L61 39L96 50L61 61L50 96L39 61L4 50L39 39Z"/>'}};
 // up = what you gain, dn = what it costs you.
 export const RL={
@@ -49,7 +49,7 @@ export const RL={
  well:{n:'Wishing Well',up:'The move after you earn coins scores triple.'},
  midas:{n:'Midas Glove',up:'Every special gem you pop pays 1 coin.'},
  iou:{n:'IOU',up:'Get 15 coins right now.',dn:'Targets are 15% higher for good. Can’t be sold.'}};
-export const IT={hammer:{n:'Hammer',d:'Pop any one gem.',aim:1},dynamite:{n:'Dynamite',d:'Blow up a 3 by 3 area.',aim:1},candle:{n:'Candle',d:'5 more moves, or 15 seconds.'},shuffle:{n:'Shuffle',d:'Mix up the board.'},rain:{n:'Coin Rain',d:'Turns 6 plain gems into coins.'},tonic:{n:'Tonic',d:'Your next move scores triple.'}};
+export const IT={hammer:{n:'Hammer',d:'Pop any one gem.',aim:1},dynamite:{n:'Dynamite',d:'Blow up a 3 by 3 area.',aim:1},candle:{n:'Candle',d:'5 more moves.'},shuffle:{n:'Shuffle',d:'Mix up the board.'},rain:{n:'Coin Rain',d:'Turns 6 plain gems into coins.'},tonic:{n:'Tonic',d:'Your next move scores triple.'}};
 // Which part of the score a relic touches: value x multiplier x final score.
 export const KIND={lens:'value',tall:'value',magnet:'coins',piggy:'coins',mint:'coins',midas:'coins',iou:'coins',pockets:'mult',toll:'score',well:'score',abacus:'mult',album:'mult',slow:'mult',snow:'mult',fuse:'mult',crown:'score',purist:'score',coin:'score',last:'score',four:'chains',long:'moves',cross:'powers',dice:'powers',keg:'powers'};
 export const KN={value:'Gem value',mult:'Multiplier',score:'Final score',chains:'Chains',moves:'Moves',powers:'Special gems',coins:'Coins'};

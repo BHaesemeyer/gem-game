@@ -156,7 +156,8 @@ async function passwordMatches(request, key) {
 }
 
 const FILTER = 'site = ?1 AND mode = ?2 AND day_idx BETWEEN ?3 AND ?4';
-const ROUNDS = [...Array(DAILY_ROUNDS).keys()];
+// Free play has no last round, so its chart stops where few runs get to.
+const roundsFor = (mode) => [...Array(mode === 'daily' ? DAILY_ROUNDS : 15).keys()];
 
 async function loadStats(db, site, mode, days) {
   await ensureSchema(db);
@@ -164,7 +165,7 @@ async function loadStats(db, site, mode, days) {
   const args = [site, mode, today - days + 1, today + 1];
   // A Daily is over after a loss or five wins. Free play is over only after a loss.
   const over = mode === 'daily' ? `(lost OR won = ${DAILY_ROUNDS})` : 'lost';
-  const perRound = ROUNDS.flatMap((i) => [
+  const perRound = roundsFor(mode).flatMap((i) => [
     `sum(progress > ${i * 2}) AS r${i}_started`,
     `sum(won > ${i}) AS r${i}_won`,
     `sum(lost AND won = ${i}) AS r${i}_lost`,
@@ -197,9 +198,9 @@ function table(headings, rows) {
   return `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body.join('')}</tbody></table></div>`;
 }
 
-function renderRounds(t) {
+function renderRounds(t, mode) {
   const max = Math.max(1, t.r0_started);
-  const rounds = ROUNDS.map((i) => {
+  const rounds = roundsFor(mode).map((i) => {
     const started = t[`r${i}_started`], won = t[`r${i}_won`], lost = t[`r${i}_lost`];
     return {name: `Round ${i + 1}`, started, won, lost, left: started - won - lost};
   });
@@ -287,7 +288,7 @@ function renderPage(mode, days, {rows, totals: t}) {
           ? tile('Shared', pct(t.shared, t.over), `${num(t.shared)} of ${num(t.over)} played to the end`)
           : tile('Rounds beaten', avg(t.won, t.runs, 1), 'per run')}
         ${tile('Average score', avg(t.score, t.over), `best ${num(t.best)}`)}
-      </div>${renderRounds(t)}${renderDays(rows)}`
+      </div>${renderRounds(t, mode)}${renderDays(rows)}`
     : '<section>No runs recorded in this range yet.</section>';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Gem Game stats</title><style>${CSS}</style></head><body><main>
     <h1>Gem Game stats</h1>

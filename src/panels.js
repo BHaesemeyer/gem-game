@@ -20,8 +20,8 @@ export function challengeNote(c,R){
 
 export function resultHtml(R,challenge){
  const daily=R.day!=null,n=clearedOf(R),note=daily?challengeNote(challenge,R):'';
- return `<div class="result"><h2>${daily?(n===DAILY_ROUNDS?'Daily complete!':'Nicely played'):'That’s the end of this run'}</h2>
- <p>${daily?`Daily for ${dateLabel(R.day)}`:'Free play'}, ${plural(n,'round')} beaten</p>
+ return `<div class="result"><h2>${daily?(n===DAILY_ROUNDS?'Daily complete!':'Nicely played'):`You reached round ${R.lvl+1}`}</h2>
+ <p>${daily?`Daily for ${dateLabel(R.day)}, ${plural(n,'round')} beaten`:R.lvl+1>(R.before||0)?(R.before?`Your furthest yet. It was round ${R.before} before.`:'That’s the one to beat next time.'):R.lvl+1===R.before?'That matches your best.':`Your best is round ${R.before}.`}</p>
  <b class="total">${fmt(totalOf(R))}</b><p class="unit">points</p>
  ${note?`<p class="friend">${note}</p>`:''}${roundRows(R)}
  <div class="stack">${daily?'<button class="go" id="share">Share and challenge a friend</button>':'<button class="go" id="again">Start a new run</button>'}
