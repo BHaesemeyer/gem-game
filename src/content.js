@@ -7,6 +7,8 @@ export const G=[
  {n:'Pearl',a:'#fbf8f4',b:'#b3aebc',h:'#e3dfe8',s:'M50 6A44 44 0 1 1 49.9 6Z',f:'M50 24A26 26 0 1 1 49.9 24Z'},
  {n:'Amethyst',a:'#b096da',b:'#8468b3',h:'#e4d9f5',s:'M50 4L90 27V73L50 96L10 73V27Z',f:'M50 24L73 37V63L50 76L27 63V37Z'},
  {n:'Coin',a:'#ecc873',b:'#a67c2d',h:'#fbeabf',s:'M50 4A46 46 0 1 1 49.9 4Z',f:'M35 35H65V65H35Z'}];
+// A minted coin: ridged edge, raised rim, and a crown pressed into the face.
+export const COINART='<circle cx="50" cy="50" r="44" fill="#b98a36"/><circle cx="50" cy="50" r="44" fill="none" stroke="#e3b95f" stroke-width="7" stroke-dasharray="5.12 4.095"/><circle cx="50" cy="50" r="39" fill="#f6dc9a"/><circle cx="50" cy="51" r="34" fill="#c99c45"/><circle cx="50" cy="52" r="32.5" fill="#ecc873"/><g stroke-linejoin="round" stroke-width="5"><path d="M33 65V42L42 50L50 36L58 50L67 42V65Z" fill="#fbe9b8" stroke="#fbe9b8" transform="translate(0 2)"/><path d="M33 65V42L42 50L50 36L58 50L67 42V65Z" fill="#a67c2d" stroke="#a67c2d"/></g>';
 export const L=(d,w=10)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const P={
  bomb:{n:'Bomb',d:'Pops the 8 gems around it.',i:'<circle cx="45" cy="60" r="32"/>'+L('M62 34L76 18L88 24',9)},

@@ -1,6 +1,6 @@
 import './style.css';
 import {N, nb, around, rnd, COIN, GEMS, RELICS, ITEMS, owned, special, runs, moves, fresh, resolve, targetFor, setLevel, newRun, payday, some, stock} from './engine.js';
-import {G, P, RL, IT, KIND, KN} from './content.js';
+import {G, COINART, P, RL, IT, KIND, KN} from './content.js';
 
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),fmt=n=>Math.round(n).toLocaleString('en-US');
 const SLOTS=5,ROUNDS=5;
@@ -8,10 +8,12 @@ const SLOTS=5,ROUNDS=5;
 const RATE=.02,COINS=.12;
 const icon=p=>`<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">${P[p].i}</svg>`;
 // Shapes get a thick round-joined outline in their own color, so every corner is soft.
-const gem=(c,p,age)=>{const g=G[c],cy=c===3?63:50,h=c===3?19:25,r=c===3?27:33,edge=p?'#fff':g.b;
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(5 5) scale(.9)" stroke-linejoin="round"><path d="${g.s}" fill="${edge}" stroke="${edge}" stroke-width="12"/><path d="${g.s}" fill="${g.a}" stroke="${g.a}" stroke-width="12" transform="translate(6 4) scale(.88)"/></g>${p?`<circle cx="50" cy="${cy}" r="${r}" fill="#fffdf8"/><svg x="${50-h}" y="${cy-h}" width="${2*h}" height="${2*h}" viewBox="0 0 100 100" fill="#34474d" color="#34474d">${P[p].i}</svg>${p==='vault'&&age?`<text x="50" y="${cy+20}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${2+2*age}</text>`:''}`:`<path d="${g.f}" fill="${c===COIN?g.b:g.h}" fill-opacity="${c===COIN?.8:.45}" stroke="${c===COIN?g.b:g.h}" stroke-opacity=".5" stroke-width="6" stroke-linejoin="round"/>`}</svg>`};
+// A special gem is its plain gem with the icon set straight into the face.
+const gem=(c,p,age)=>{if(c===COIN)return `<svg viewBox="0 0 100 100" aria-hidden="true">${COINART}</svg>`;
+ const g=G[c],cy=c===3?64:50,h=c===3?20:28;
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(5 5) scale(.9)" stroke-linejoin="round"><path d="${g.s}" fill="${g.b}" stroke="${g.b}" stroke-width="12"/><path d="${g.s}" fill="${g.a}" stroke="${g.a}" stroke-width="12" transform="translate(6 4) scale(.88)"/></g>${p?`<svg x="${50-h}" y="${cy-h}" width="${2*h}" height="${2*h}" viewBox="0 0 100 100" fill="#2b3c43" color="#2b3c43">${P[p].i}</svg>${p==='vault'&&age?`<text x="50" y="${cy+20}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${2+2*age}</text>`:''}`:`<path d="${g.f}" fill="${g.h}" fill-opacity=".45" stroke="${g.h}" stroke-opacity=".5" stroke-width="6" stroke-linejoin="round"/>`}</svg>`};
 let S,busy=false,sel=-1,cur=27,hinted=[],els=new Map(),sound=true,ac,dead=0,pick=null;
-let armed=null;const coinIcon='<svg class="ci" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ecc873"/><path d="M37 37H63V63H37Z" fill="#a67c2d" stroke="#a67c2d" stroke-width="6" stroke-linejoin="round"/></svg>';
+let armed=null;const coinIcon=`<svg class="ci" viewBox="0 0 100 100" aria-hidden="true">${COINART}</svg>`;
 const cost=n=>`<span class="cost">${coinIcon}${n}</span>`;
 const board=$('board');
 // Soft notes that ease in. Chains climb a five-note scale, so any run of them sounds pleasant.
