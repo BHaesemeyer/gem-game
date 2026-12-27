@@ -23,9 +23,11 @@
  <div id="road"></div>
  <div id="tools">
   <button id="snd" class="round" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5H7.5L12 18.5V5.5L7.5 9.5Z"/><path class="on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q21.5 12 18 17.5"/><path class="off" d="M16 9.5L21 14.5M21 9.5L16 14.5"/></svg></button>
+  <button id="chart" class="round" aria-label="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18.5V13M12 18.5V5.5M18.5 18.5V9.5"/></svg></button>
   <button id="ask" class="round" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9Q8.5 5.5 12 5.5Q15.5 5.5 15.5 8.7Q15.5 11 12 12.6V14.5M12 18.4V18.5"/></svg></button>
  </div>
 </header>
+<div id="modes" role="group" aria-label="Mode"><button data-go="daily" aria-pressed="false">Daily</button><button data-go="free" aria-pressed="false">Free play</button></div>
 <div class="game">
  <div class="case"><div class="well">
   <div id="play"><div id="board" tabindex="0" role="application" aria-label="Gem board. Arrow keys move, Enter selects, then an arrow swaps."></div><div id="call" aria-live="polite"></div><div id="tip"></div></div>
@@ -47,12 +49,18 @@
 <dialog id="help" aria-labelledby="helpT">
  <h2 id="helpT" tabindex="-1"></h2>
  <p id="helpP"></p>
+ <p id="friend" hidden></p>
  <ul id="how"></ul>
  <div id="pace" role="group" aria-label="Pace">
   <button data-mode="moves"><b>Take your time</b>20 moves a round</button>
   <button data-mode="time"><b>Timed</b>60 seconds a round</button>
  </div>
  <div class="row"><button class="go" id="helpGo"></button><button id="helpNo">Keep playing</button></div>
+</dialog>
+<dialog id="stats" aria-labelledby="statsT">
+ <h2 id="statsT" tabindex="-1">Your stats</h2>
+ <div id="statsIn"></div>
+ <button class="go" id="statsNo">Close</button>
 </dialog>
 <script type="module" src="/src/main.js"></script>
 </body>

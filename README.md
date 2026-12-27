@@ -14,7 +14,7 @@ npm run build    # production build in dist/
 
 ## Hosting
 
-The game runs at https://gems.dungeonsanddegenerates.com on Cloudflare Workers as static files, set up in `wrangler.jsonc`. With the repo connected in the Cloudflare dashboard, every push to `main` runs the tests, builds, and goes live. To deploy by hand, run `npx wrangler login` once, then `npm run deploy`.
+The game runs at https://gems.dungeonsanddegenerates.com on Cloudflare Workers, set up in `wrangler.jsonc`. With the repo connected in the Cloudflare dashboard, every push to `main` runs the tests, builds, and goes live. To deploy by hand, run `npx wrangler login` once, then `npm run deploy`.
 
 ## Where things are
 
@@ -26,6 +26,21 @@ The game runs at https://gems.dungeonsanddegenerates.com on Cloudflare Workers a
 | `src/style.css` | The look. All colors, light and dark, are variables at the top. |
 | `sim/balance.js` | A bot that plays whole runs, for tuning. |
 | `test/engine.test.js` | Tests for the rules. |
+
+## Daily and stats
+
+The Daily gives everyone the same boards and shops each day, by the player's own calendar, with one try. Its luck comes from a seeded stream saved with the run (`useRandom` and `reseed` in `src/engine.js`), so the same moves always turn out the same. Changing rules, prices or drop rates changes that day's Daily for anyone who hasn't finished it.
+
+| File | What's in it |
+|---|---|
+| `src/daily.js` | Days, share text and challenge links. |
+| `src/stats.js` | The player's own stats, kept in their browser. |
+| `src/panels.js` | The results screen, stats panel, sharing and tip link. |
+| `src/track.js` | Sends run counts to the Worker. |
+| `worker/stats.js` | Stores the counts in a Cloudflare D1 database and shows them at `/stats`. |
+| `public/privacy.html` | What is recorded. Keep it in step with the two files above. |
+
+To open `/stats`, set a secret named `STATS_KEY` on the `gem-game` Worker, then sign in with any username and that value as the password. To try it locally, put `STATS_KEY=test` in `.dev.vars` and run `npm run build && npx wrangler dev`.
 
 ## How scoring works
 

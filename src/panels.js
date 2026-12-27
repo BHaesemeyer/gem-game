@@ -11,20 +11,22 @@ const roundRows=R=>`<ul class="rounds">${R.rounds.map(([status,score],i)=>`<li c
 // What to say about a friend's score, before and after playing.
 export function challengeNote(c,R){
  if(!c)return '';
- if(c.day!==(R?.day??today()))return R?'':`Your friend scored ${fmt(c.score)} on ${dateLabel(c.day)}. That day is over, but today’s Daily is open.`;
+ const now=today();if(R&&c.day!==R.day)return '';
+ if(!R&&c.day>now)return `Your friend scored ${fmt(c.score)} on ${dateLabel(c.day)}. That Daily opens for you at midnight.`;
+ if(!R&&c.day<now)return `Your friend scored ${fmt(c.score)} on ${dateLabel(c.day)}. That day is over, but today’s Daily is open.`;
  if(!R)return `Your friend scored ${fmt(c.score)} today. Can you beat it?`;
  const d=totalOf(R)-c.score;
  return d>0?`You beat your friend by ${plural(d,'point')}.`:d<0?`Your friend is ahead by ${plural(-d,'point')}. Try again tomorrow.`:'You tied with your friend.'}
 
 export function resultHtml(R,challenge){
  const daily=R.day!=null,n=clearedOf(R),note=daily?challengeNote(challenge,R):'';
- return `<div class="result"><h2>${daily?(n===DAILY_ROUNDS?'Daily complete!':'Nicely played'):'Nicely played'}</h2>
+ return `<div class="result"><h2>${daily?(n===DAILY_ROUNDS?'Daily complete!':'Nicely played'):'That’s the end of this run'}</h2>
  <p>${daily?`Daily for ${dateLabel(R.day)}`:'Free play'}, ${plural(n,'round')} beaten</p>
  <b class="total">${fmt(totalOf(R))}</b><p class="unit">points</p>
  ${note?`<p class="friend">${note}</p>`:''}${roundRows(R)}
  <div class="stack">${daily?'<button class="go" id="share">Share and challenge a friend</button>':'<button class="go" id="again">Start a new run</button>'}
- <button id="seeStats">See your stats</button>${daily?'<button id="toFree">Play Free play</button>':'<button id="toDaily">Play today’s Daily</button>'}</div>
- <p id="shareNote" role="status"></p>${daily?'<p class="next">Next Daily in <b id="countdown"></b></p>':''}${tipLink()}</div>`}
+ <button id="seeStats">See your stats</button>${daily?'<button id="toFree">Keep going in Free play</button>':'<button id="toDaily">Play today’s Daily</button>'}</div>
+ <p id="shareNote" role="status"></p>${daily?'<p id="next">Next Daily in <b id="countdown"></b></p>':''}${tipLink()}</div>`}
 
 const tile=(value,label)=>`<div><b>${value}</b><span>${label}</span></div>`;
 export function statsHtml(){

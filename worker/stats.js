@@ -58,7 +58,7 @@ function ensureSchema(db) {
   return schemaReady;
 }
 
-// Preview deployments share the database, so each row carries the hostname it was played on.
+// Each row carries the hostname it was played on, in case the game is ever served at another address.
 const siteFor = (url) => url.hostname.replace(/^www\./, '');
 
 // Not in the EU or EEA, nor when Cloudflare can't tell where the player is (XX) or they use Tor (T1).

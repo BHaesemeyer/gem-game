@@ -11,5 +11,8 @@
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // The counts behind /stats (worker/stats.js). There is no database_id on purpose: the first deploy
   // creates the database and links it, and later deploys use it again.
-  "d1_databases": [{ "binding": "DB", "database_name": "gem-game-stats" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "gem-game-stats" }],
+  // Test copies of the site for branches other than main. They have no database, so that trying
+  // things out there doesn't count in the stats.
+  "previews": {}
 }
