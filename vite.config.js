@@ -1,3 +1,3 @@
 import {defineConfig} from 'vite';
-// Relative paths, so the build works at any address, including username.github.io/gem-game/.
+// Relative paths, so the build works at any address.
 export default defineConfig({base: './'});

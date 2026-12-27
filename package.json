@@ -8,9 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
+    "deploy": "wrangler deploy",
     "balance": "node sim/balance.js"
   },
   "devDependencies": {
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
   }
 }

@@ -12,7 +12,9 @@ npm run balance  # simulate 250 runs and print scores, win rates and coins
 npm run build    # production build in dist/
 ```
 
-Every push to `main` runs the tests, then deploys to GitHub Pages.
+## Hosting
+
+The game runs on Cloudflare Workers as static files, set up in `wrangler.jsonc`. With the repo connected in the Cloudflare dashboard, every push to `main` runs the tests, builds, and goes live. To deploy by hand, run `npx wrangler login` once, then `npm run deploy`.
 
 ## Where things are
 

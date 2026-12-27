@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers, static files only: serves the built game from dist/.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gem-game",
+  "compatibility_date": "2026-12-01",
+  // Runs before every deploy. A failing test stops the deploy, so the live game stays as it was.
+  "build": { "command": "npm test && npm run build" },
+  "assets": { "directory": "./dist" }
+}
